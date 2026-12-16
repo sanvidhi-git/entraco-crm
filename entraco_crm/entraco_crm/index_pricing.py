@@ -166,15 +166,15 @@ def build_basis(doc, refresh=False):
 	for material in used:
 		b = existing.get(material)
 		if b:
-			doc.append("material_basis", {"material": material, "rate": b.rate, "rate_date": b.rate_date, "source": b.source,
-				"index_rate": b.index_rate})
+			doc.append("material_basis", {"material": material, "uom": frappe.get_cached_value("Price Index", material, "uom"),
+				"rate": b.rate, "rate_date": b.rate_date, "source": b.source, "index_rate": b.index_rate})
 			continue
 		r = get_index_rate(material, doc.metal_rate_date)
 		if not r:
 			missing.append(material)
 			continue
-		doc.append("material_basis", {"material": material, "rate": r.rate, "rate_date": r.rate_date, "source": r.source,
-			"index_rate": r.name})
+		doc.append("material_basis", {"material": material, "uom": frappe.get_cached_value("Price Index", material, "uom"),
+			"rate": r.rate, "rate_date": r.rate_date, "source": r.source, "index_rate": r.name})
 	if missing:
 		frappe.throw(_("No index rate on or before {0} for: {1}. Enter it in Price Index Rate.").format(
 			frappe.format(doc.metal_rate_date, "Date"), ", ".join(missing)), title=_("Index Rate Missing"))
@@ -305,7 +305,7 @@ def copy_basis_to_order(so, source):
 	if source.get("material_basis"):
 		so.set("material_basis", [])
 		for b in source.material_basis:
-			so.append("material_basis", {k: b.get(k) for k in ("material", "rate", "rate_date", "source", "index_rate")})
+			so.append("material_basis", {k: b.get(k) for k in ("material", "uom", "rate", "rate_date", "source", "index_rate")})
 	for field in PV_FIELDS:
 		so.set(field, source.get(field))
 	so.set("pv_components", [])

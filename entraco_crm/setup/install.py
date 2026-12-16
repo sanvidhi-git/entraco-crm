@@ -170,7 +170,7 @@ CUSTOM_FIELDS = {
 		*_metal_item("dimensions", locked=0),
 	],
 	"Sales Order": [
-		{"fieldname": "busduct_section", "fieldtype": "Section Break", "label": "Busduct Enquiry", "insert_after": "po_date",
+		{"fieldname": "busduct_section", "fieldtype": "Section Break", "label": "Busduct Enquiry", "insert_after": "order_type",
 			"collapsible": 1},
 		{"fieldname": "busduct_enquiry", "fieldtype": "Link", "label": "Busduct Enquiry", "options": "Busduct Enquiry",
 			"insert_after": "busduct_section", "read_only": 1, "in_standard_filter": 1, "search_index": 1},
