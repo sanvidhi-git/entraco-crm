@@ -63,10 +63,26 @@ v16 has two desk navigations. This app ships for both:
 * **Desktop Icons** (the retiring grid): `desktop_icon/` (app icon + two child icons) with solid / subtle SVGs
   in `public/icons/desktop_icons/`, and the old-format `workspace_sidebar/` files that earlier v16 releases read.
 
-## 7. Not in this phase (BRD references)
+## 7. Metal-linked pricing
 
-* Metal-linked pricing: Metal Rate Master, copper basis, floor price, stale-rate check, PV billing (SAL-01…12).
+* Pricing runs in the Quotation's `before_validate` hook: a metal-linked line gets `price_list_rate = kg x rate +
+  conversion` and `rate = 0`, so ERPNext's own calculation applies any discount on it and works out the totals.
+  `validate` then adds the metal totals and flags lines whose final rate is below the floor.
+* The quotation keeps its `metal_rate_date` and the copper / aluminium rates once fetched: saving an old draft does
+  not silently re-price it. Re-pricing is deliberate (*Refresh Metal Rates*), and submit is blocked once the rates
+  are older than the validity.
+* Floor approval records the net total it was given for; a later, lower net total clears it.
+* The basis is carried by field name: Quotation and Sales Order share the metal fieldnames, so ERPNext's
+  quotation-to-order mapping copies them; the order acknowledgement can adjust the basis in the contract review
+  and the sales order takes the acknowledgement's values.
+* Price variation is a statement, not an automatic invoice: the PV clause wording (reference date, threshold,
+  which metals; BRD 5.7) is still open, so accounts raise the PV invoice or credit note from the statement.
+* Purchase-side variance against the Metal Rate (PUR-03) and per-variant metal weights from the BOM (SAL-02,
+  calculated) come with the buying and BOM work.
+
+## 8. Not in this phase (BRD references)
+
 * Design-input task with SLD / BOQ to the Kerala team beyond the clearance to-do (CRM-06 / CRM-C02).
 * WhatsApp from the record (CRM-10), sales targets per salesperson / office.
-* Warranty certificate (F-Sales-07): issued after dispatch, belongs with delivery.
+* Warranty certificate (F-Sales-07): excluded for now at Entraco's request (16 Dec 2026).
 * Discount approval workflow on Quotation (SAL-08): standard Workflow once the limits are agreed.

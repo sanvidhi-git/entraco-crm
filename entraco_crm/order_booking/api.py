@@ -2,7 +2,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, getdate, nowdate
+from frappe.utils import cint, flt, getdate, nowdate
 
 from entraco_crm.utils.settings import crm_settings
 
@@ -35,6 +35,10 @@ def make_order_acknowledgement(enquiry, po_no=None, po_date=None, delivery_date=
 		"drawing_email": enq.email_id,
 		"drawing_phone": enq.mobile_no,
 		"payment_terms": q.payment_terms_template or None,
+		"price_basis": q.get("price_basis") or "Firm",
+		"copper_basis_rate": q.get("copper_rate") or None,
+		"aluminium_basis_rate": q.get("aluminium_rate") or None,
+		"metal_rate_date": q.get("metal_rate_date"),
 	})
 	oa.flags.ignore_mandatory = not (oa.po_no and oa.delivery_date)
 	oa.insert()
@@ -67,6 +71,13 @@ def make_sales_order(order_acknowledgement):
 		"order_acknowledgement": oa.name,
 		"job_no": oa.job_no,
 	})
+	# the metal basis agreed in the order review is locked on the order (BRD SAL-09)
+	if oa.price_basis:
+		so.price_basis = oa.price_basis
+	if flt(oa.copper_basis_rate):
+		so.copper_rate = oa.copper_basis_rate
+	if flt(oa.aluminium_basis_rate):
+		so.aluminium_rate = oa.aluminium_basis_rate
 	for row in so.items:
 		row.delivery_date = delivery
 	so.insert()

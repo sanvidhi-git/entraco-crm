@@ -16,6 +16,8 @@
   "item_code",
   "estimated_rate",
   "estimated_amount",
+  "metal_kg_per_unit",
+  "conversion_value_per_unit",
   "currency",
   "section_2",
   "description"
@@ -107,6 +109,19 @@
    "columns": 2
   },
   {
+   "fieldname": "metal_kg_per_unit",
+   "fieldtype": "Float",
+   "label": "Metal kg / Unit",
+   "precision": "3",
+   "description": "Conductor metal per metre / unit; quotation lines with it are priced from the metal rate"
+  },
+  {
+   "fieldname": "conversion_value_per_unit",
+   "fieldtype": "Currency",
+   "label": "Conversion Value / Unit",
+   "options": "currency"
+  },
+  {
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -125,7 +140,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-16 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry Item",

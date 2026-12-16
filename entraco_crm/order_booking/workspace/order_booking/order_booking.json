@@ -1,14 +1,14 @@
 {
  "app": "entraco_crm",
  "charts": [],
- "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Orders This Month\", \"col\": 3}}, {\"id\": \"sp002\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"he003\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Acknowledgement\", \"col\": 3}}, {\"id\": \"sh005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Order\", \"col\": 3}}, {\"id\": \"sh006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"PO Register\", \"col\": 3}}, {\"id\": \"sh007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Client List\", \"col\": 3}}, {\"id\": \"sp008\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ca009\", \"type\": \"card\", \"data\": {\"card_name\": \"Order Booking\", \"col\": 4}}, {\"id\": \"ca010\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers\", \"col\": 4}}]",
+ "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Orders This Month\", \"col\": 3}}, {\"id\": \"sp002\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"he003\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Acknowledgement\", \"col\": 3}}, {\"id\": \"sh005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Order\", \"col\": 3}}, {\"id\": \"sh006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"PO Register\", \"col\": 3}}, {\"id\": \"sh007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Client List\", \"col\": 3}}, {\"id\": \"sp008\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ca009\", \"type\": \"card\", \"data\": {\"card_name\": \"Order Booking\", \"col\": 4}}, {\"id\": \"ca010\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers\", \"col\": 4}}, {\"id\": \"ca011\", \"type\": \"card\", \"data\": {\"card_name\": \"Metal Pricing\", \"col\": 4}}]",
  "creation": "2026-12-16 12:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
  "for_user": "",
  "hide_custom": 0,
- "icon": "clipboard-check",
+ "icon": "shopping-cart",
  "idx": 0,
  "indicator_color": "",
  "is_hidden": 0,
@@ -95,9 +95,50 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Metal Pricing",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Metal Rate",
+   "link_count": 0,
+   "link_to": "Metal Rate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Price Variation Statement",
+   "link_count": 0,
+   "link_to": "Price Variation Statement",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Open Order Metal Exposure",
+   "link_count": 0,
+   "link_to": "Open Order Metal Exposure",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-16 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Booking",
  "name": "Order Booking",

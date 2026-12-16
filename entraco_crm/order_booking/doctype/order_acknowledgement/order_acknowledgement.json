@@ -52,6 +52,8 @@
   "column_14",
   "price_basis",
   "copper_basis_rate",
+  "aluminium_basis_rate",
+  "metal_rate_date",
   "payment_terms",
   "review_remarks",
   "section_15",
@@ -337,8 +339,23 @@
   {
    "fieldname": "copper_basis_rate",
    "fieldtype": "Currency",
-   "label": "Copper / Aluminium Basis Rate (per kg)",
+   "label": "Copper Basis Rate (per kg)",
    "options": "INR",
+   "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'",
+   "read_only": 0
+  },
+  {
+   "fieldname": "aluminium_basis_rate",
+   "fieldtype": "Currency",
+   "label": "Aluminium Basis Rate (per kg)",
+   "options": "INR",
+   "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'"
+  },
+  {
+   "fieldname": "metal_rate_date",
+   "fieldtype": "Date",
+   "label": "Metal Basis Date",
+   "read_only": 1,
    "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'"
   },
   {
@@ -410,7 +427,7 @@
    "link_fieldname": "order_acknowledgement"
   }
  ],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-16 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Booking",
  "name": "Order Acknowledgement",

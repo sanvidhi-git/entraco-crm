@@ -21,6 +21,29 @@ The forms follow Entraco's ISO 9001 sales formats (master lists L-Sales-01 and L
 | F-MKT-01 | Marketing Plan vs Achievement | report *Marketing Plan vs Achievement* (expected vs actual finalisation, with chart) |
 | F-MKT-02 | Lost Order Register | *Mark Lost* on the enquiry (reason, competitor, competitor price) and report *Lost Order Register* |
 
+## Metal-linked pricing
+
+Busduct prices move with copper and aluminium. The app prices a busduct line from its metal content
+(BRD chapter 5):
+
+* **Metal Rate**: dated rate per kg of copper, aluminium (and tin, silver, nickel, steel), with source (MCX, LME,
+  supplier quote, internal) and reference. Quotations use the latest rate on or before their metal-rate date.
+* **Metal kg per unit** sits on the Item (copper / aluminium kg per stock unit) and can be given per enquiry line.
+  An enquiry line with a conductor and metal kg becomes a **metal-linked quotation line**:
+  `rate = metal kg / unit x metal rate + conversion value / unit`, less any discount. The quotation shows total
+  copper and aluminium kg, metal value and conversion value.
+* **Floor price**: metal cost x (1 + minimum conversion margin %, default 15). A line below the floor cannot be
+  submitted until a Sales Manager uses *Metal Pricing > Approve Below Floor*; a further price cut drops that approval.
+* **Stale rate**: a quotation whose metal-rate date is older than the validity (default 7 days) cannot be
+  submitted; *Metal Pricing > Refresh Metal Rates* re-prices the draft at today's rate.
+* **Price basis**: Firm or Price Variation (metal) Clause. The quotation's rate date and copper / aluminium rates
+  go to the order acknowledgement as the **basis rates** (editable in the order review) and are locked on the
+  sales order with each line's metal content.
+* **Reports**: *Price Variation Statement* (each dispatch on a PV-clause order: metal kg x (rate on dispatch date
+  - basis rate), positive to invoice, negative to credit) and *Open Order Metal Exposure* (undelivered metal on
+  open orders at today's rate: margin impact on firm orders, recoverable PV on PV orders). Copper and aluminium
+  rate-trend charts sit on the home workspace.
+
 ## The flow
 
 ```
@@ -30,7 +53,8 @@ Busduct Project (client project)
         │  Mark Technically Cleared                                          Technically Cleared
         │  Create > Data Sheet (F-Sales-03)
         │  Create > Customer   (new enquirer → Customer + Contact + Address)
-        │  Create > Quotation  → submit (cancel + amend = Rev. 1, 2 …)        Quoted
+        │  Create > Quotation  → metal-linked lines priced, floor / stale checks
+        │                        → submit (cancel + amend = Rev. 1, 2 …)      Quoted
         │  Add Follow-up       → daily reminder to the owner
         │  Mark Lost           → reason, competitor, price                    Lost
         │  Create > Order Acknowledgement (PO received)
@@ -55,14 +79,16 @@ three icons (`desktop_icon/`).
 
 | Module | Owns |
 |--------|------|
-| Entraco CRM | Busduct Project, Consultant, Market Sector, Sales Office, Entraco CRM Settings; home workspace, dock |
+| Entraco CRM | Busduct Project, Consultant, Market Sector, Sales Office, Metal Rate, Entraco CRM Settings; metal pricing logic; home workspace, dock |
 | Enquiry Management | Busduct Enquiry (+ items, follow-ups), Busduct Data Sheet; 5 registers; quotation and data-sheet prints |
-| Order Booking | Order Acknowledgement (+ items); PO Register, Client List; acknowledgement print |
+| Order Booking | Order Acknowledgement (+ items); PO Register, Client List, Price Variation Statement, Open Order Metal Exposure; acknowledgement print |
 
 Standard ERPNext doctypes used: Customer, Contact, Address, Quotation, Sales Order, Item, Competitor,
-Opportunity Lost Reason. Custom fields (created on migrate): Quotation (enquiry, project, subject, Rev.),
-Quotation Item (type / rating, dimensions), Sales Order (enquiry, project, order acknowledgement, job no.),
-Customer (busduct party type).
+Opportunity Lost Reason. Custom fields (created on migrate): Item (copper / aluminium kg per unit); Quotation (enquiry, project,
+subject, Rev., price basis, metal-rate date and rates, metal totals, floor approval); Quotation Item and Sales
+Order Item (type / rating, dimensions, metal-linked, metal, kg / unit, conversion value, metal rate, floor rate,
+metal value); Sales Order (enquiry, project, order acknowledgement, job no., locked metal basis); Customer
+(busduct party type).
 
 Roles: ERPNext **Sales User** (registers and quotes), **Sales Manager** (approves order acknowledgements,
 reopens enquiries, settings) and the new **CRM Design Engineer** (technical clearance and data sheets).
@@ -79,7 +105,8 @@ bench build --app entraco_crm
 ```
 
 Then open **Entraco CRM Settings**: default company, default sales office, the design engineer who receives
-clearance requests, duplicate check mode. Starting masters (14 market sectors, sales offices Ahmedabad /
+clearance requests, duplicate check mode, minimum conversion margin and metal-rate validity. Enter today's
+copper and aluminium rates in **Metal Rate** and the metal kg per unit on busduct items. Starting masters (14 market sectors, sales offices Ahmedabad /
 Kolkata / Thane / Nashik HO, 8 lost-order reasons) are created on install and can be edited.
 
 ## Test
@@ -88,10 +115,12 @@ Kolkata / Thane / Nashik HO, 8 lost-order reasons) are created on install and ca
 bench --site <test-site> execute entraco_crm.tests.scenario_enquiry_to_order.run
 ```
 
-The scenario (24 checks) registers a client project, enquiries from a contractor and an OEM for it, the
-duplicate check, clearance, data sheet, customer creation, quotation and revision, follow-up reminder, a lost
-order, order acknowledgement with contract review and approval rights, the sales-order block, the sales order,
-all seven registers, the three print formats, and the reversal on cancelling the order. It creates users and
+The scenario (32 checks) registers a client project, enquiries from a contractor and an OEM for it, the
+duplicate check, clearance, data sheet, customer creation, metal rates, a metal-linked quotation (price, floor
+block and approval, stale-rate block and refresh), revision, follow-up reminder, a lost order, order
+acknowledgement with contract review and copper basis, the sales-order block, the sales order with the basis
+locked, a dispatch with its price variation and open-order exposure, all nine registers, the three print
+formats, and the reversal on cancelling the dispatch and order. It creates users and
 transactions: run it on a test site only.
 
 See [DESIGN.md](DESIGN.md) for the design choices and what is left for the next phase.

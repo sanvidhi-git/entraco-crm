@@ -171,13 +171,22 @@ def make_quotation(enquiry):
 		item_code = row.item_code or fallback or default_busduct_item()
 		if not row.item_code:
 			fallback = item_code
-		q.append("items", {
+		line = {
 			"item_code": item_code,
 			"qty": flt(row.quantity) or 1,
 			"rate": flt(row.estimated_rate),
 			"description": _line_description(row),
 			"busduct_rating": f"{row.rating_amp} A" if row.rating_amp else None,
-		})
+		}
+		kg = flt(row.metal_kg_per_unit)
+		if not kg and row.item_code and row.conductor:
+			kg = flt(frappe.db.get_value("Item", row.item_code,
+				"copper_kg_per_unit" if row.conductor == "Copper" else "aluminium_kg_per_unit"))
+		if kg and row.conductor:
+			# metal-linked line: priced from the dated metal rate + conversion value (BRD SAL-03)
+			line.update(metal_linked=1, metal=row.conductor, metal_kg_per_unit=kg,
+				conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0)
+		q.append("items", line)
 	if not q.items:
 		q.append("items", {"item_code": default_busduct_item(), "qty": 1})
 	q.insert()

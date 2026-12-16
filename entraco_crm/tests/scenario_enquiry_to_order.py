@@ -1,6 +1,7 @@
 """End-to-end scenario: one client project, enquiries from two contractors and an OEM, technical clearance,
-data sheet, quotation with a revision, follow-ups, a lost order, order acknowledgement with contract review,
-sales order, all seven registers, and the reversal of an order.
+data sheet, metal-linked quotation (dated copper rate + conversion value, floor price and stale-rate controls)
+with a revision, follow-ups, a lost order, order acknowledgement with contract review and the copper basis,
+sales order, a dispatch with its price variation, all registers, and the reversal of an order.
 
 Run on a TEST site only (it creates users, customers, quotations and sales orders):
 
@@ -109,7 +110,8 @@ def run():
 	def first_enquiry():
 		d = enquiry(f"Voltline EPC {TAG}", "EPC / MEP Contractor", [
 			{"product_type": "Sandwich Busduct", "rating_amp": 4000, "conductor": "Copper", "voltage": "LV (415 V)",
-				"ip_rating": "IP55", "configuration": "3P+N+E", "quantity": 120, "uom": "Mtr", "estimated_rate": 52000},
+				"ip_rating": "IP55", "configuration": "3P+N+E", "quantity": 120, "uom": "Mtr", "estimated_rate": 52000,
+				"metal_kg_per_unit": 38, "conversion_value_per_unit": 18000},
 			{"product_type": "Tap-off Box", "rating_amp": 400, "quantity": 12, "uom": "Nos", "estimated_rate": 38000},
 		], mep_contractor="", expected_finalisation_date=add_days(nowdate(), 45))
 		X.e1 = d.name
@@ -199,12 +201,87 @@ def run():
 
 	X.customer = check("3.2 customer, contact and address created from the enquirer", customer, SALES_USER)
 
+	def metal_rates():
+		for metal, rate, days, source in (("Copper", 850, -10, "MCX"), ("Copper", 900, 0, "MCX"), ("Aluminium", 250, 0, "MCX")):
+			if not frappe.db.exists("Metal Rate", {"metal": metal, "rate_date": add_days(nowdate(), days), "source": source}):
+				frappe.get_doc({"doctype": "Metal Rate", "metal": metal, "rate_date": add_days(nowdate(), days), "rate": rate,
+					"source": source}).insert()
+			else:
+				frappe.db.set_value("Metal Rate", {"metal": metal, "rate_date": add_days(nowdate(), days), "source": source}, "rate", rate)
+		frappe.db.delete("Metal Rate", {"rate_date": nowdate(), "source": "LME"})
+		from entraco_crm.entraco_crm.metal_pricing import get_metal_rate
+
+		ok(flt(get_metal_rate("Copper").rate) == 900, "latest copper rate")
+		ok(flt(get_metal_rate("Copper", add_days(nowdate(), -5)).rate) == 850, "copper rate as on an earlier date")
+		return "Cu 850 (10 days ago), Cu 900 and Al 250 (today)"
+
+	check("3.3a metal rate master: dated copper / aluminium rates", metal_rates, SALES_MANAGER)
+
+	def metal_pricing():
+		q = frappe.get_doc("Quotation", make_quotation(X.e1))
+		line = q.items[0]
+		ok(line.metal_linked and line.metal == "Copper" and flt(line.metal_kg_per_unit) == 38, "metal line from enquiry")
+		ok(flt(line.metal_rate) == 900 and flt(line.rate) == 38 * 900 + 18000, f"rate {line.rate}")
+		ok(flt(line.floor_rate) == round(38 * 900 * 1.15, 2), f"floor {line.floor_rate}")
+		ok(flt(q.total_copper_kg) == 38 * 120 and flt(q.total_metal_value) == 38 * 900 * 120, "metal totals")
+		ok(not q.items[1].metal_linked and flt(q.items[1].rate) == 38000, "plain line keeps its rate")
+		ok(not q.below_floor, "not below floor")
+		# floor control: a 30% discount takes the line below metal cost + 15%
+		line.discount_percentage = 30
+		q.save()
+		ok(q.below_floor and q.below_floor_rows == "1", "below floor flagged")
+		X.floor_q = q.name
+		return f"line 1: 38 kg x 900 + 18,000 = {38 * 900 + 18000}; floor {line.floor_rate}; at 30% off: below floor"
+
+	check("3.3b quotation line priced from metal: kg x dated rate + conversion; floor flagged", metal_pricing, SALES_USER)
+	expect_error("3.3c sales user cannot submit below the floor price",
+		lambda: frappe.get_doc("Quotation", X.floor_q).submit(), "floor", SALES_USER)
+
+	def approve_floor():
+		from entraco_crm.entraco_crm.metal_pricing import approve_below_floor
+
+		approve_below_floor(X.floor_q, "Strategic account, matched L1")
+		q = frappe.get_doc("Quotation", X.floor_q)
+		ok(q.floor_approved_by == SALES_MANAGER, q.floor_approved_by)
+		q.items[0].discount_percentage = 35
+		q.save()
+		ok(not q.floor_approved_by, "approval dropped when the price goes lower again")
+		frappe.delete_doc("Quotation", q.name)
+		return "approved, then reset by a further discount"
+
+	check("3.3d sales manager approves below floor; a lower price needs fresh approval", approve_floor, SALES_MANAGER)
+
+	def stale():
+		q = frappe.get_doc("Quotation", make_quotation(X.e1))
+		q.metal_rate_date = add_days(nowdate(), -10)
+		q.copper_rate = 0
+		q.save()
+		ok(flt(q.copper_rate) == 850 and flt(q.items[0].rate) == 38 * 850 + 18000, "priced at the old rate")
+		X.stale_q = q.name
+		return q.name
+
+	check("3.3e quotation priced on a 10-day-old copper rate", stale, SALES_USER)
+	expect_error("3.3f stale metal rate blocks submit", lambda: frappe.get_doc("Quotation", X.stale_q).submit(), "older than", SALES_USER)
+
+	def refresh():
+		from entraco_crm.entraco_crm.metal_pricing import refresh_metal_rates
+
+		refresh_metal_rates(X.stale_q)
+		q = frappe.get_doc("Quotation", X.stale_q)
+		ok(str(q.metal_rate_date) == nowdate() and flt(q.items[0].rate) == 38 * 900 + 18000, "re-priced at today's rate")
+		frappe.delete_doc("Quotation", q.name)
+		return "re-priced at 900"
+
+	check("3.3g Refresh Metal Rates re-prices the draft at today's rate", refresh, SALES_USER)
+
 	def quotation():
 		name = make_quotation(X.e1)
 		q = frappe.get_doc("Quotation", name)
 		ok(q.busduct_enquiry == X.e1 and q.busduct_project == X.project, "links on quotation")
 		ok(len(q.items) == 2 and q.items[0].item_code == "BUSDUCT-ETO", [i.item_code for i in q.items])
 		ok("4000 A" in q.items[0].description, q.items[0].description)
+		q.price_basis = "Price Variation (metal) Clause"
+		q.save()
 		q.submit()
 		e = frappe.get_doc("Busduct Enquiry", X.e1)
 		ok(e.status == "Quoted" and e.quotation == name and e.quotation_revision == 0, (e.status, e.quotation))
@@ -266,6 +343,7 @@ def run():
 		name = make_order_acknowledgement(X.e1, f"PO/{TAG}/01", nowdate(), add_days(nowdate(), 60))
 		d = frappe.get_doc("Order Acknowledgement", name)
 		ok(d.quotation == X.q2 and d.customer == X.customer and len(d.items) == 2, "prefilled from quotation")
+		ok(d.price_basis == "Price Variation (metal) Clause" and flt(d.copper_basis_rate) == 900, "copper basis carried")
 		ok(d.job_no == name, d.job_no)
 		X.oa = name
 		return f"{name} job {d.job_no}"
@@ -310,10 +388,34 @@ def run():
 		ok(e.status == "Order Received" and e.sales_order == name and flt(e.order_value) == flt(so.base_net_total), e.status)
 		ok(frappe.db.get_value("Order Acknowledgement", X.oa, "sales_order") == name, "SO on acknowledgement")
 		ok(frappe.db.get_value("Quotation", X.q2, "status") == "Ordered", "quotation ordered")
+		ok(so.price_basis == "Price Variation (metal) Clause" and flt(so.copper_rate) == 900, "copper basis locked on the order")
+		ok(so.items[0].metal_linked and flt(so.items[0].metal_kg_per_unit) == 38, "metal content on order lines")
 		X.so = name
 		return f"{name} {so.base_net_total}; enquiry {e.status}"
 
 	check("6.6 sales order made from the approved acknowledgement; enquiry Order Received", sales_order, SALES_MANAGER)
+
+	def dispatch_pv():
+		from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+
+		dn = make_delivery_note(X.so)
+		dn.items = [r for r in dn.items if r.item_code == "BUSDUCT-ETO" and r.so_detail == frappe.get_doc("Sales Order", X.so).items[0].name]
+		dn.items[0].qty = 50
+		dn.insert()
+		dn.submit()
+		X.dn = dn.name
+		frappe.get_doc({"doctype": "Metal Rate", "metal": "Copper", "rate_date": nowdate(), "rate": 960, "source": "LME"}).insert()
+		from entraco_crm.order_booking.report.price_variation_statement.price_variation_statement import execute as pv
+		from entraco_crm.order_booking.report.open_order_metal_exposure.open_order_metal_exposure import execute as exposure
+
+		rows = [r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]]
+		ok(len(rows) == 1 and flt(rows[0]["metal_kg"]) == 1900 and flt(rows[0]["pv_amount"]) == 1900 * 60, rows)
+		ex = [r for r in exposure(frappe._dict(customer=X.customer))[1] if r["sales_order"] == X.so]
+		ok(ex and flt(ex[0]["pending_kg"]) == 70 * 38 and flt(ex[0]["pv_recoverable"]) == 70 * 38 * 60, ex)
+		return f"50 m dispatched = 1,900 kg Cu; basis 900, rate now 960: PV {1900 * 60:,}; open 2,660 kg recoverable {2660 * 60:,}"
+
+	check("6.7 dispatch on a PV-clause order: price variation and open-order exposure at the new copper rate",
+		dispatch_pv, SALES_MANAGER)
 
 	# ---------------------------------------------------------------- 7. registers
 	def reports():
@@ -327,6 +429,8 @@ def run():
 			("enquiry_management", "enquiry_conversion_summary", {"group_by": "Sales Office"}, "Ahmedabad"),
 			("order_booking", "po_register", {}, X.so),
 			("order_booking", "client_list", {}, X.customer),
+			("order_booking", "price_variation_statement", {}, X.so),
+			("order_booking", "open_order_metal_exposure", {}, X.so),
 		):
 			mod = frappe.get_module(f"entraco_crm.{module}.report.{report}.{report}")
 			res = mod.execute(frappe._dict({**f, **extra}))
@@ -335,11 +439,11 @@ def run():
 			out.append(f"{report}:{len(data)}")
 		return ", ".join(out)
 
-	check("7.1 all seven registers / reports run and show the scenario", reports, SALES_MANAGER)
+	check("7.1 all nine registers / reports run and show the scenario", reports, SALES_MANAGER)
 
 	def prints():
 		out = []
-		for doctype, name, fmt, expect in (("Quotation", X.q2, "Busduct Quotation", "F-Sales-02"),
+		for doctype, name, fmt, expect in (("Quotation", X.q2, "Busduct Quotation", "Metal Basis"),
 				("Busduct Data Sheet", frappe.db.get_value("Busduct Enquiry", X.e1, "data_sheet"), "Busduct Data Sheet", "F-Sales-03"),
 				("Order Acknowledgement", X.oa, "Order Acknowledgement", "F-Sales-06")):
 			html = frappe.get_print(doctype, name, print_format=fmt)
@@ -351,12 +455,13 @@ def run():
 
 	# ---------------------------------------------------------------- 8. reversal
 	def cancel_order():
+		frappe.get_doc("Delivery Note", X.dn).cancel()
 		frappe.get_doc("Sales Order", X.so).cancel()
 		e = frappe.get_doc("Busduct Enquiry", X.e1)
 		ok(e.status == "PO Received" and not e.sales_order, e.status)
 		return e.status
 
-	check("8.1 cancelling the sales order puts the enquiry back to PO Received", cancel_order, SALES_MANAGER)
+	check("8.1 cancelling the dispatch and sales order puts the enquiry back to PO Received", cancel_order, SALES_MANAGER)
 
 	# ---------------------------------------------------------------- results
 	frappe.set_user("Administrator")

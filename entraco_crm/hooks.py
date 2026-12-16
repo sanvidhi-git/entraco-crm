@@ -39,7 +39,12 @@ doctype_js = {
 
 doc_events = {
 	"Quotation": {
-		"validate": "entraco_crm.order_booking.api.quotation_validate",
+		"before_validate": "entraco_crm.entraco_crm.metal_pricing.quotation_before_validate",
+		"validate": [
+			"entraco_crm.order_booking.api.quotation_validate",
+			"entraco_crm.entraco_crm.metal_pricing.quotation_validate",
+		],
+		"before_submit": "entraco_crm.entraco_crm.metal_pricing.quotation_before_submit",
 		"on_submit": "entraco_crm.order_booking.api.quotation_changed",
 		"on_cancel": "entraco_crm.order_booking.api.quotation_changed",
 		"on_update_after_submit": "entraco_crm.order_booking.api.quotation_changed",
