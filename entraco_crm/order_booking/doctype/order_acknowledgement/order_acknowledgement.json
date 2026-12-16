@@ -1,0 +1,479 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "job_no",
+  "busduct_enquiry",
+  "quotation",
+  "company",
+  "column_1",
+  "customer",
+  "customer_name",
+  "busduct_project",
+  "project_name",
+  "column_2",
+  "po_no",
+  "po_date",
+  "po_value",
+  "currency",
+  "revision",
+  "section_3",
+  "delivery_address",
+  "column_4",
+  "delivery_date",
+  "delivery_schedule",
+  "section_5",
+  "items",
+  "tab_6",
+  "section_7",
+  "drawing_contact_person",
+  "drawing_email",
+  "column_8",
+  "drawing_phone",
+  "section_9",
+  "technical_contact_person",
+  "technical_email",
+  "column_10",
+  "technical_phone",
+  "section_11",
+  "site_contact_person",
+  "site_company",
+  "column_12",
+  "site_phone",
+  "tab_13",
+  "review_html",
+  "technical_review",
+  "commercial_review",
+  "payment_terms_review",
+  "delivery_review",
+  "column_14",
+  "price_basis",
+  "copper_basis_rate",
+  "payment_terms",
+  "review_remarks",
+  "section_15",
+  "prepared_by",
+  "column_16",
+  "approved_by",
+  "approved_on",
+  "sales_order",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "OA-.YY.-.####",
+   "default": "OA-.YY.-.####",
+   "hidden": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "job_no",
+   "fieldtype": "Data",
+   "label": "Job No.",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "description": "Leave empty to use the acknowledgement number"
+  },
+  {
+   "fieldname": "busduct_enquiry",
+   "fieldtype": "Link",
+   "label": "Enquiry",
+   "options": "Busduct Enquiry",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "fetch_from": "quotation.company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1,
+   "fetch_from": "quotation.party_name",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "fetch_from": "customer.customer_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "busduct_project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Busduct Project",
+   "fetch_from": "busduct_enquiry.busduct_project",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "fetch_from": "busduct_enquiry.project_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "po_no",
+   "fieldtype": "Data",
+   "label": "PO No.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "po_date",
+   "fieldtype": "Date",
+   "label": "PO Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "po_value",
+   "fieldtype": "Currency",
+   "label": "PO Value",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "fetch_from": "quotation.currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Revision",
+   "default": "0",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_3",
+   "fieldtype": "Section Break",
+   "label": "Delivery"
+  },
+  {
+   "fieldname": "delivery_address",
+   "fieldtype": "Small Text",
+   "label": "Delivery Address"
+  },
+  {
+   "fieldname": "column_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "delivery_date",
+   "fieldtype": "Date",
+   "label": "Delivery Date (as per PO)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "delivery_schedule",
+   "fieldtype": "Small Text",
+   "label": "Delivery Schedule / Lots"
+  },
+  {
+   "fieldname": "section_5",
+   "fieldtype": "Section Break",
+   "label": "Scope"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Order Acknowledgement Item"
+  },
+  {
+   "fieldname": "tab_6",
+   "fieldtype": "Tab Break",
+   "label": "Contacts"
+  },
+  {
+   "fieldname": "section_7",
+   "fieldtype": "Section Break",
+   "label": "For Drawing Submission"
+  },
+  {
+   "fieldname": "drawing_contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person"
+  },
+  {
+   "fieldname": "drawing_email",
+   "fieldtype": "Data",
+   "label": "Email ID(s)"
+  },
+  {
+   "fieldname": "column_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "drawing_phone",
+   "fieldtype": "Data",
+   "label": "Phone No."
+  },
+  {
+   "fieldname": "section_9",
+   "fieldtype": "Section Break",
+   "label": "For Technical"
+  },
+  {
+   "fieldname": "technical_contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person"
+  },
+  {
+   "fieldname": "technical_email",
+   "fieldtype": "Data",
+   "label": "Email ID(s)"
+  },
+  {
+   "fieldname": "column_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "technical_phone",
+   "fieldtype": "Data",
+   "label": "Phone No."
+  },
+  {
+   "fieldname": "section_11",
+   "fieldtype": "Section Break",
+   "label": "For Site"
+  },
+  {
+   "fieldname": "site_contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person (Site)"
+  },
+  {
+   "fieldname": "site_company",
+   "fieldtype": "Data",
+   "label": "Company"
+  },
+  {
+   "fieldname": "column_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "site_phone",
+   "fieldtype": "Data",
+   "label": "Phone No."
+  },
+  {
+   "fieldname": "tab_13",
+   "fieldtype": "Tab Break",
+   "label": "Order Review"
+  },
+  {
+   "fieldname": "review_html",
+   "fieldtype": "HTML",
+   "label": "Review Note",
+   "options": "<p class='text-muted small'>ISO 9001 clause 8.2.3: review the order against the quotation before it is accepted. Every point must be ticked before approval.</p>"
+  },
+  {
+   "fieldname": "technical_review",
+   "fieldtype": "Check",
+   "label": "Technical: specification, rating, data sheet and drawings agreed"
+  },
+  {
+   "fieldname": "commercial_review",
+   "fieldtype": "Check",
+   "label": "Commercial: PO price, quantity and value match the quotation"
+  },
+  {
+   "fieldname": "payment_terms_review",
+   "fieldtype": "Check",
+   "label": "Payment terms, advance and credit accepted"
+  },
+  {
+   "fieldname": "delivery_review",
+   "fieldtype": "Check",
+   "label": "Delivery schedule is feasible"
+  },
+  {
+   "fieldname": "column_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "price_basis",
+   "fieldtype": "Select",
+   "label": "Price Basis",
+   "options": "Firm\nPrice Variation (metal) Clause"
+  },
+  {
+   "fieldname": "copper_basis_rate",
+   "fieldtype": "Currency",
+   "label": "Copper / Aluminium Basis Rate (per kg)",
+   "options": "INR",
+   "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'"
+  },
+  {
+   "fieldname": "payment_terms",
+   "fieldtype": "Small Text",
+   "label": "Payment Terms"
+  },
+  {
+   "fieldname": "review_remarks",
+   "fieldtype": "Small Text",
+   "label": "Review Remarks / Deviations"
+  },
+  {
+   "fieldname": "section_15",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "default": "__user",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_16",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Order Acknowledgement",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "Order",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "order_acknowledgement"
+  }
+ ],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Order Booking",
+ "name": "Order Acknowledgement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CRM Design Engineer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "is_submittable": 1,
+ "title_field": "customer_name",
+ "track_changes": 1,
+ "default_print_format": "Order Acknowledgement"
+}

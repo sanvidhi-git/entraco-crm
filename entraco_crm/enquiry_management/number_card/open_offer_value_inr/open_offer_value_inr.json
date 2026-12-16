@@ -1,0 +1,23 @@
+{
+ "aggregate_function_based_on": "offer_value_inr",
+ "color": "#5F3DC4",
+ "creation": "2026-12-16 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Busduct Enquiry",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Busduct Enquiry\", \"status\", \"in\", [\"Quoted\", \"PO Received\"], false]]",
+ "function": "Sum",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Open Offer Value (INR)",
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Open Offer Value (INR)",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Document Type"
+}

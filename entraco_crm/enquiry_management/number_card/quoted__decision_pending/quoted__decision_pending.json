@@ -1,0 +1,23 @@
+{
+ "aggregate_function_based_on": "",
+ "color": "#1971C2",
+ "creation": "2026-12-16 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Busduct Enquiry",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Busduct Enquiry\", \"status\", \"=\", \"Quoted\", false]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Quoted - Decision Pending",
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Quoted - Decision Pending",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Document Type"
+}

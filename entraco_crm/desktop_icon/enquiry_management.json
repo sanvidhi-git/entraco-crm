@@ -1,0 +1,21 @@
+{
+ "app": "entraco_crm",
+ "creation": "2026-12-16 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "idx": 1,
+ "label": "Enquiry Management",
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Enquiry Management",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1,
+ "icon_type": "Link",
+ "icon": "",
+ "link_to": "Enquiry Management",
+ "link_type": "Workspace Sidebar",
+ "parent_icon": "Entraco CRM"
+}

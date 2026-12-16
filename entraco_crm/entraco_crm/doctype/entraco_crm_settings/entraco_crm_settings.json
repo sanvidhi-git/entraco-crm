@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_1",
+  "default_company",
+  "default_sales_office",
+  "default_busduct_item",
+  "column_2",
+  "submission_due_days",
+  "default_clearance_user",
+  "section_3",
+  "duplicate_check",
+  "require_clearance_before_quotation",
+  "column_4",
+  "require_order_acknowledgement",
+  "send_follow_up_reminders"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_1",
+   "fieldtype": "Section Break",
+   "label": "Defaults"
+  },
+  {
+   "fieldname": "default_company",
+   "fieldtype": "Link",
+   "label": "Default Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "default_sales_office",
+   "fieldtype": "Link",
+   "label": "Default Sales Office",
+   "options": "Sales Office"
+  },
+  {
+   "fieldname": "default_busduct_item",
+   "fieldtype": "Link",
+   "label": "Default Item for Quotation Lines",
+   "options": "Item",
+   "description": "Used on quotation lines made from enquiry rows that have no item code. Created automatically (BUSDUCT-ETO) if empty."
+  },
+  {
+   "fieldname": "column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "submission_due_days",
+   "fieldtype": "Int",
+   "label": "Offer Due in (Days)",
+   "default": "7",
+   "description": "Default offer submission due date = enquiry date + these days"
+  },
+  {
+   "fieldname": "default_clearance_user",
+   "fieldtype": "Link",
+   "label": "Default Technical Clearance User",
+   "options": "User",
+   "description": "Design engineer who receives enquiries forwarded for technical clearance"
+  },
+  {
+   "fieldname": "section_3",
+   "fieldtype": "Section Break",
+   "label": "Controls"
+  },
+  {
+   "fieldname": "duplicate_check",
+   "fieldtype": "Select",
+   "label": "Duplicate Enquiry Check",
+   "options": "Warn\nBlock\nOff",
+   "default": "Warn",
+   "description": "Same project + same enquirer already registered (not lost / cancelled)"
+  },
+  {
+   "fieldname": "require_clearance_before_quotation",
+   "fieldtype": "Check",
+   "label": "Technical Clearance Required Before Quotation",
+   "default": "0"
+  },
+  {
+   "fieldname": "column_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "require_order_acknowledgement",
+   "fieldtype": "Check",
+   "label": "Order Acknowledgement Required Before Sales Order",
+   "default": "1",
+   "description": "A sales order made from an enquiry's quotation can be submitted only after its internal order acknowledgement is approved"
+  },
+  {
+   "fieldname": "send_follow_up_reminders",
+   "fieldtype": "Check",
+   "label": "Daily Follow-up and Due-date Reminders",
+   "default": "1"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "Entraco CRM Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}

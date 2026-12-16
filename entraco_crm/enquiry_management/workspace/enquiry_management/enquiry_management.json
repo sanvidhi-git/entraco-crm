@@ -1,0 +1,261 @@
+{
+ "app": "entraco_crm",
+ "charts": [
+  {
+   "chart_name": "Enquiries by Sales Office",
+   "label": "Enquiries by Sales Office"
+  }
+ ],
+ "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Enquiries\", \"col\": 3}}, {\"id\": \"nu002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Awaiting Technical Clearance\", \"col\": 3}}, {\"id\": \"nu003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quoted - Decision Pending\", \"col\": 3}}, {\"id\": \"nu004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Offer Value (INR)\", \"col\": 3}}, {\"id\": \"sp005\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ch006\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries by Sales Office\", \"col\": 6}}, {\"id\": \"he007\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Enquiry\", \"col\": 3}}, {\"id\": \"sh009\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Project\", \"col\": 3}}, {\"id\": \"sh010\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Data Sheet\", \"col\": 3}}, {\"id\": \"sh011\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Enquiry Register\", \"col\": 3}}, {\"id\": \"sp012\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ca013\", \"type\": \"card\", \"data\": {\"card_name\": \"Enquiries\", \"col\": 4}}, {\"id\": \"ca014\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers\", \"col\": 4}}, {\"id\": \"ca015\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters\", \"col\": 4}}]",
+ "creation": "2026-12-16 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "file-search",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Enquiry Management",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Enquiries",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Busduct Project",
+   "link_count": 0,
+   "link_to": "Busduct Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Busduct Enquiry",
+   "link_count": 0,
+   "link_to": "Busduct Enquiry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Busduct Data Sheet",
+   "link_count": 0,
+   "link_to": "Busduct Data Sheet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotation",
+   "link_count": 0,
+   "link_to": "Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Registers",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Enquiry Register",
+   "link_count": 0,
+   "link_to": "Enquiry Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Project Enquiry Summary",
+   "link_count": 0,
+   "link_to": "Project Enquiry Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Marketing Plan vs Achievement",
+   "link_count": 0,
+   "link_to": "Marketing Plan vs Achievement",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Lost Order Register",
+   "link_count": 0,
+   "link_to": "Lost Order Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Enquiry Conversion Summary",
+   "link_count": 0,
+   "link_to": "Enquiry Conversion Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Masters",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Customer",
+   "link_count": 0,
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Consultant",
+   "link_count": 0,
+   "link_to": "Consultant",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Market Sector",
+   "link_count": 0,
+   "link_to": "Market Sector",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Office",
+   "link_count": 0,
+   "link_to": "Sales Office",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Competitor",
+   "link_count": 0,
+   "link_to": "Competitor",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Enquiry Management",
+ "number_cards": [
+  {
+   "label": "Open Enquiries",
+   "number_card_name": "Open Enquiries"
+  },
+  {
+   "label": "Awaiting Technical Clearance",
+   "number_card_name": "Awaiting Technical Clearance"
+  },
+  {
+   "label": "Quoted - Decision Pending",
+   "number_card_name": "Quoted - Decision Pending"
+  },
+  {
+   "label": "Open Offer Value (INR)",
+   "number_card_name": "Open Offer Value (INR)"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 2,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Busduct Enquiry",
+   "link_to": "Busduct Enquiry",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Busduct Project",
+   "link_to": "Busduct Project",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Busduct Data Sheet",
+   "link_to": "Busduct Data Sheet",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Enquiry Register",
+   "link_to": "Enquiry Register",
+   "type": "Report"
+  }
+ ],
+ "title": "Enquiry Management",
+ "type": "Workspace"
+}

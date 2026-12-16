@@ -1,0 +1,256 @@
+# Copyright (c) 2026, Sanvidhi Tech Pvt. Ltd. and contributors
+# For license information, please see license.txt
+"""Busduct Enquiry — format F-SALES-01 (Enquiry Register), one record per enquiry.
+
+The same client project is usually enquired by several EPC / MEP contractors and OEMs (panel builders),
+each of whom gets its own offer. Every enquiry therefore links to one Busduct Project (the original
+client project) and names its own enquirer. Status is derived from the documents that follow:
+clearance -> data sheet -> quotation -> order acknowledgement -> sales order (or lost / on hold)."""
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import add_days, cint, date_diff, flt, getdate, nowdate
+
+from entraco_crm.utils.settings import crm_settings
+
+CLOSED_STATUSES = ("Order Received", "Lost", "Regretted", "Cancelled")
+PRODUCT_FLAGS = {
+	"Sandwich Busduct": "sandwich_busduct",
+	"Resin Cast Busduct": "resin_cast_busduct",
+	"Combined Busduct": "combined_busduct",
+	"Lighting Bus Trunking": "lighting_bus_trunking",
+	"Busbars": "busbars",
+}
+
+
+class BusductEnquiry(Document):
+	def onload(self):
+		self.set_onload("related", get_project_enquiries(self.busduct_project, exclude=self.name) if self.busduct_project else [])
+
+	def validate(self):
+		self.set_defaults()
+		self.set_party_from_customer()
+		self.calculate_scope()
+		self.set_follow_up()
+		self.set_offer_values()
+		self.set_day_counts()
+		self.check_duplicate()
+		self.set_status()
+
+	# ------------------------------------------------------------------ helpers
+	def set_defaults(self):
+		s = crm_settings()
+		if not self.company:
+			self.company = s.default_company or frappe.defaults.get_user_default("Company")
+		if not self.sales_office and s.default_sales_office:
+			self.sales_office = s.default_sales_office
+		if not self.submission_due_date and self.enquiry_date:
+			self.submission_due_date = add_days(self.enquiry_date, cint(s.submission_due_days) or 7)
+		if not self.sector and self.busduct_project:
+			self.sector = frappe.db.get_value("Busduct Project", self.busduct_project, "sector")
+		if not self.currency:
+			self.currency = "INR"
+
+	def set_party_from_customer(self):
+		if self.customer and not self.customer_name:
+			self.customer_name = frappe.db.get_value("Customer", self.customer, "customer_name")
+
+	def calculate_scope(self):
+		total_mtr, value, ratings = 0.0, 0.0, []
+		flags = dict.fromkeys(list(PRODUCT_FLAGS.values()) + ["other_products"], 0)
+		for row in self.items:
+			row.currency = self.currency
+			row.estimated_amount = flt(row.quantity) * flt(row.estimated_rate)
+			value += row.estimated_amount
+			if (row.uom or "Mtr") == "Mtr":
+				total_mtr += flt(row.quantity)
+			if row.rating_amp and f"{row.rating_amp}A" not in ratings:
+				ratings.append(f"{row.rating_amp}A")
+			flags[PRODUCT_FLAGS.get(row.product_type, "other_products")] = 1
+		self.total_qty_mtr = total_mtr
+		self.estimated_value = value
+		self.rating_summary = ", ".join(ratings)[:140]
+		self.update(flags)
+
+	def set_follow_up(self):
+		if self.follow_ups:
+			last = sorted(self.follow_ups, key=lambda r: (getdate(r.follow_up_date), r.idx))[-1]
+			if last.next_follow_up_date:
+				self.next_follow_up_date = last.next_follow_up_date
+
+	def set_offer_values(self):
+		if not self.conversion_rate or self.currency == "INR":
+			self.conversion_rate = 1
+		self.offer_value_inr = flt(self.offer_value) * flt(self.conversion_rate)
+
+	def set_day_counts(self):
+		self.days_for_clearance = (
+			date_diff(self.cleared_on, self.forwarded_on or self.enquiry_date) if self.cleared_on else 0
+		)
+		self.days_for_submission = (
+			date_diff(self.offer_submission_date, self.cleared_on or self.enquiry_date) if self.offer_submission_date else 0
+		)
+
+	def check_duplicate(self):
+		mode = crm_settings().duplicate_check or "Warn"
+		if mode == "Off" or not self.busduct_project or self.status in CLOSED_STATUSES:
+			return
+		filters = {
+			"busduct_project": self.busduct_project,
+			"name": ("!=", self.name or ""),
+			"status": ("not in", ("Lost", "Cancelled", "Regretted")),
+		}
+		party = {"customer": self.customer} if self.customer else {"customer_name": self.customer_name}
+		dupes = frappe.get_all("Busduct Enquiry", filters={**filters, **party}, pluck="name")
+		if not dupes:
+			return
+		msg = _("{0} has already enquired for project {1}: {2}").format(
+			frappe.bold(self.customer_name), frappe.bold(self.project_name or self.busduct_project), ", ".join(dupes)
+		)
+		if mode == "Block" and self.is_new():
+			frappe.throw(msg + "<br>" + _("Update the existing enquiry instead (use Enquiry Type 'Revision / Re-enquiry' there)."),
+				title=_("Duplicate Enquiry"))
+		elif self.is_new():
+			frappe.msgprint(msg, title=_("Possible Duplicate"), indicator="orange", alert=False)
+
+	def set_status(self):
+		self.status = compute_status(self)
+
+	# ------------------------------------------------------------------ actions
+	@frappe.whitelist()
+	def forward_for_clearance(self, user=None, note=None):
+		frappe.only_for(("Sales User", "Sales Manager", "System Manager"))
+		user = user or self.forward_to or crm_settings().default_clearance_user
+		if not user:
+			frappe.throw(_("Select the design engineer to forward to"))
+		self.forward_to = user
+		self.forwarded_on = nowdate()
+		self.cleared_on = None
+		self.save()
+		from frappe.desk.form.assign_to import add as assign
+
+		assign({
+			"assign_to": [user],
+			"doctype": self.doctype,
+			"name": self.name,
+			"description": note or _("Technical clearance for enquiry {0} ({1} / {2})").format(
+				self.name, self.project_name, self.customer_name),
+			"date": self.submission_due_date,
+		})
+		return self.status
+
+	@frappe.whitelist()
+	def mark_cleared(self, remarks=None):
+		frappe.only_for(("CRM Design Engineer", "Sales Manager", "System Manager"))
+		self.cleared_on = nowdate()
+		if not self.forward_to:
+			self.forward_to = frappe.session.user
+		if remarks:
+			self.clearance_remarks = remarks
+		self.save()
+		for todo in frappe.get_all("ToDo", filters={"reference_type": self.doctype, "reference_name": self.name, "status": "Open"},
+				pluck="name"):
+			frappe.db.set_value("ToDo", todo, "status", "Closed")
+		return self.status
+
+	@frappe.whitelist()
+	def add_follow_up(self, discussion, mode="Call", next_follow_up_date=None, follow_up_date=None):
+		self.append("follow_ups", {
+			"follow_up_date": follow_up_date or nowdate(),
+			"mode": mode,
+			"discussion": discussion,
+			"next_follow_up_date": next_follow_up_date,
+			"followed_up_by": frappe.session.user,
+		})
+		self.save()
+		return self.next_follow_up_date
+
+	@frappe.whitelist()
+	def mark_lost(self, lost_reason, competitor=None, competitor_price=None, remarks=None):
+		if self.sales_order:
+			frappe.throw(_("An order has been received against this enquiry"))
+		self.is_lost = 1
+		self.lost_date = nowdate()
+		self.lost_reason = lost_reason
+		self.lost_to_competitor = competitor
+		self.competitor_price = flt(competitor_price)
+		self.lost_remarks = remarks
+		self.actual_finalisation_date = nowdate()
+		self.save()
+		self._declare_quotations_lost(lost_reason, competitor, remarks)
+		return self.status
+
+	@frappe.whitelist()
+	def reopen(self):
+		frappe.only_for(("Sales Manager", "System Manager"))
+		self.is_lost = 0
+		for f in ("lost_date", "lost_reason", "lost_to_competitor", "lost_remarks", "actual_finalisation_date"):
+			self.set(f, None)
+		self.competitor_price = 0
+		self.hold_status = None
+		self.save()
+		return self.status
+
+	def _declare_quotations_lost(self, lost_reason, competitor, remarks):
+		for name in frappe.get_all("Quotation", filters={"busduct_enquiry": self.name, "docstatus": 1,
+				"status": ("in", ("Open", "Replied", "Partially Ordered"))}, pluck="name"):
+			q = frappe.get_doc("Quotation", name)
+			if q.status == "Partially Ordered":
+				continue
+			try:
+				q.declare_enquiry_lost(
+					[{"lost_reason": lost_reason}],
+					[{"competitor": competitor}] if competitor else [],
+					remarks or lost_reason,
+				)
+			except Exception:
+				frappe.log_error(title=f"Entraco CRM: could not mark quotation {name} lost")
+
+
+def compute_status(doc):
+	if doc.sales_order and frappe.db.get_value("Sales Order", doc.sales_order, "docstatus") == 1:
+		return "Order Received"
+	if cint(doc.is_lost):
+		return "Lost"
+	if doc.hold_status:
+		return doc.hold_status
+	if cint(doc.po_received):
+		return "PO Received"
+	if doc.quotation:
+		return "Quoted"
+	if doc.cleared_on:
+		return "Technically Cleared"
+	if doc.forwarded_on:
+		return "Under Technical Clearance"
+	return "Open"
+
+
+def refresh_enquiry(name):
+	"""Recompute the derived fields of an enquiry after a linked document changed."""
+	doc = frappe.get_doc("Busduct Enquiry", name)
+	doc.flags.ignore_permissions = True
+	doc.flags.ignore_mandatory = True
+	doc.flags.ignore_links = True
+	doc.save()
+	return doc
+
+
+@frappe.whitelist()
+def get_project_enquiries(busduct_project, exclude=None):
+	if not busduct_project:
+		return []
+	frappe.has_permission("Busduct Project", doc=busduct_project, throw=True)
+	filters = {"busduct_project": busduct_project}
+	if exclude:
+		filters["name"] = ("!=", exclude)
+	return frappe.get_all(
+		"Busduct Enquiry",
+		filters=filters,
+		fields=["name", "enquiry_date", "party_type", "customer_name", "status", "offer_value_inr", "quotation",
+			"sales_office", "enquiry_owner", "sales_order"],
+		order_by="enquiry_date desc, name desc",
+		limit=50,
+	)
+
+

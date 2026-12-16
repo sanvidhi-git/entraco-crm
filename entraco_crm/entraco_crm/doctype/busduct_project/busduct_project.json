@@ -1,0 +1,256 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "project_name",
+  "end_client",
+  "end_client_customer",
+  "sector",
+  "column_1",
+  "location",
+  "state",
+  "country",
+  "project_status",
+  "section_2",
+  "consultant",
+  "architect_pmc",
+  "column_3",
+  "main_contractor",
+  "make_approval_status",
+  "section_4",
+  "estimated_busduct_qty",
+  "estimated_value",
+  "column_5",
+  "expected_order_date",
+  "company",
+  "section_6",
+  "enquiries_html",
+  "section_7",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "PRJ-.YY.-.####",
+   "default": "PRJ-.YY.-.####",
+   "hidden": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "The original client's project, e.g. 'Yotta D1 Data Centre, Navi Mumbai'. Every contractor / OEM enquiry for it links here."
+  },
+  {
+   "fieldname": "end_client",
+   "fieldtype": "Data",
+   "label": "End Client / Owner",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "end_client_customer",
+   "fieldtype": "Link",
+   "label": "End Client (Customer)",
+   "options": "Customer",
+   "description": "Set if the end client is also a customer in ERPNext"
+  },
+  {
+   "fieldname": "sector",
+   "fieldtype": "Link",
+   "label": "Sector",
+   "options": "Market Sector",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location / City",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "default": "India"
+  },
+  {
+   "fieldname": "project_status",
+   "fieldtype": "Select",
+   "label": "Project Stage",
+   "options": "Design / Planning\nTendering\nUnder Execution\nCompleted\nOn Hold",
+   "default": "Tendering",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break",
+   "label": "Consultant and Contractors"
+  },
+  {
+   "fieldname": "consultant",
+   "fieldtype": "Link",
+   "label": "Consultant",
+   "options": "Consultant",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "architect_pmc",
+   "fieldtype": "Data",
+   "label": "Architect / PMC"
+  },
+  {
+   "fieldname": "column_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "main_contractor",
+   "fieldtype": "Data",
+   "label": "Main / MEP Contractor (if awarded)"
+  },
+  {
+   "fieldname": "make_approval_status",
+   "fieldtype": "Select",
+   "label": "Entraco Make",
+   "options": "\nMake Approved\nMake Not Approved\nApproval Awaited",
+   "description": "Is Entraco an approved make in this project's specification?"
+  },
+  {
+   "fieldname": "section_4",
+   "fieldtype": "Section Break",
+   "label": "Requirement"
+  },
+  {
+   "fieldname": "estimated_busduct_qty",
+   "fieldtype": "Float",
+   "label": "Estimated Busduct (Mtr)"
+  },
+  {
+   "fieldname": "estimated_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Value",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "column_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expected_order_date",
+   "fieldtype": "Date",
+   "label": "Expected Order Date"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "hidden": 1
+  },
+  {
+   "fieldname": "section_6",
+   "fieldtype": "Section Break",
+   "label": "Enquiries on this Project",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "enquiries_html",
+   "fieldtype": "HTML",
+   "label": "Enquiries"
+  },
+  {
+   "fieldname": "section_7",
+   "fieldtype": "Section Break",
+   "label": "Notes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description / Scope"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "Busduct Project",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CRM Design Engineer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "title_field": "project_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "project_name,end_client,location",
+ "track_changes": 1,
+ "allow_rename": 0
+}

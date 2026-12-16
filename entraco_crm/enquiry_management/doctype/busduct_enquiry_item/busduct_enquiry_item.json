@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product_type",
+  "rating_amp",
+  "conductor",
+  "voltage",
+  "ip_rating",
+  "configuration",
+  "column_1",
+  "quantity",
+  "uom",
+  "item_code",
+  "estimated_rate",
+  "estimated_amount",
+  "currency",
+  "section_2",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "product_type",
+   "fieldtype": "Select",
+   "label": "Product",
+   "options": "Sandwich Busduct\nResin Cast Busduct\nCombined Busduct\nLighting Bus Trunking\nBusbars\nIsolated Phase Busduct\nTap-off Box\nOthers",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "rating_amp",
+   "fieldtype": "Int",
+   "label": "Rating (A)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Select",
+   "label": "Conductor",
+   "options": "\nCopper\nAluminium",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "voltage",
+   "fieldtype": "Select",
+   "label": "Voltage",
+   "options": "\nLV (415 V)\nLV (690 V)\nMV 3.3 kV\nMV 6.6 kV\nMV 11 kV\nMV 22 kV\nMV 33 kV"
+  },
+  {
+   "fieldname": "ip_rating",
+   "fieldtype": "Select",
+   "label": "IP Rating",
+   "options": "\nIP54\nIP55\nIP65\nIP66\nIP67\nIP68"
+  },
+  {
+   "fieldname": "configuration",
+   "fieldtype": "Data",
+   "label": "Poles / Configuration",
+   "description": "e.g. 3P+N+E, 3P+N+50% E"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Qty",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Select",
+   "label": "Unit",
+   "options": "Mtr\nNos\nSet\nLot",
+   "default": "Mtr",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "estimated_rate",
+   "fieldtype": "Currency",
+   "label": "Estimated Rate",
+   "options": "currency"
+  },
+  {
+   "fieldname": "estimated_amount",
+   "fieldtype": "Currency",
+   "label": "Estimated Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description / Route Details"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Busduct Enquiry Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,148 @@
+{
+ "app": "entraco_crm",
+ "charts": [],
+ "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Orders This Month\", \"col\": 3}}, {\"id\": \"sp002\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"he003\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Acknowledgement\", \"col\": 3}}, {\"id\": \"sh005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Order\", \"col\": 3}}, {\"id\": \"sh006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"PO Register\", \"col\": 3}}, {\"id\": \"sh007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Client List\", \"col\": 3}}, {\"id\": \"sp008\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ca009\", \"type\": \"card\", \"data\": {\"card_name\": \"Order Booking\", \"col\": 4}}, {\"id\": \"ca010\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers\", \"col\": 4}}]",
+ "creation": "2026-12-16 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "clipboard-check",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Order Booking",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Order Booking",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotation",
+   "link_count": 0,
+   "link_to": "Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Order Acknowledgement",
+   "link_count": 0,
+   "link_to": "Order Acknowledgement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Order",
+   "link_count": 0,
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Registers",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "PO Register",
+   "link_count": 0,
+   "link_to": "PO Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Client List",
+   "link_count": 0,
+   "link_to": "Client List",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Marketing Plan vs Achievement",
+   "link_count": 0,
+   "link_to": "Marketing Plan vs Achievement",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Order Booking",
+ "name": "Order Booking",
+ "number_cards": [
+  {
+   "label": "Orders This Month",
+   "number_card_name": "Orders This Month"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 3,
+ "shortcuts": [
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Order Acknowledgement",
+   "link_to": "Order Acknowledgement",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Sales Order",
+   "link_to": "Sales Order",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "PO Register",
+   "link_to": "PO Register",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Client List",
+   "link_to": "Client List",
+   "type": "Report"
+  }
+ ],
+ "title": "Order Booking",
+ "type": "Workspace"
+}

@@ -1,0 +1,23 @@
+{
+ "aggregate_function_based_on": "",
+ "color": "#2B8A3E",
+ "creation": "2026-12-16 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Busduct Enquiry",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Busduct Enquiry\", \"status\", \"=\", \"Order Received\", false], [\"Busduct Enquiry\", \"actual_finalisation_date\", \"Timespan\", \"this month\", false]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Orders This Month",
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Order Booking",
+ "name": "Orders This Month",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Document Type"
+}

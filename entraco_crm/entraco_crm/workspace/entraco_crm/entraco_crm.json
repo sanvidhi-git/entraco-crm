@@ -1,0 +1,360 @@
+{
+ "app": "entraco_crm",
+ "charts": [
+  {
+   "chart_name": "Enquiries Received",
+   "label": "Enquiries Received"
+  },
+  {
+   "chart_name": "Enquiries by Status",
+   "label": "Enquiries by Status"
+  }
+ ],
+ "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Enquiries\", \"col\": 3}}, {\"id\": \"nu002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Awaiting Technical Clearance\", \"col\": 3}}, {\"id\": \"nu003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quoted - Decision Pending\", \"col\": 3}}, {\"id\": \"nu004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Orders This Month\", \"col\": 3}}, {\"id\": \"sp005\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ch006\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries Received\", \"col\": 6}}, {\"id\": \"ch007\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries by Status\", \"col\": 6}}, {\"id\": \"he008\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh009\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Enquiry\", \"col\": 3}}, {\"id\": \"sh010\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Project\", \"col\": 3}}, {\"id\": \"sh011\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quotation\", \"col\": 3}}, {\"id\": \"sh012\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Acknowledgement\", \"col\": 3}}, {\"id\": \"sh013\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Enquiry Register\", \"col\": 3}}, {\"id\": \"sh014\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Enquiry Summary\", \"col\": 3}}, {\"id\": \"sh015\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Marketing Plan vs Achievement\", \"col\": 3}}, {\"id\": \"sh016\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Lost Order Register\", \"col\": 3}}, {\"id\": \"sp017\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"he018\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Enquiry to Order</b></span>\", \"col\": 12}}, {\"id\": \"ca019\", \"type\": \"card\", \"data\": {\"card_name\": \"Enquiry to Order\", \"col\": 4}}, {\"id\": \"ca020\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers and Reports\", \"col\": 4}}, {\"id\": \"ca021\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters and Setup\", \"col\": 4}}]",
+ "creation": "2026-12-16 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "handshake",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Entraco CRM",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Enquiry to Order",
+   "link_count": 6,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Busduct Project",
+   "link_count": 0,
+   "link_to": "Busduct Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Busduct Enquiry",
+   "link_count": 0,
+   "link_to": "Busduct Enquiry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Busduct Data Sheet",
+   "link_count": 0,
+   "link_to": "Busduct Data Sheet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotation",
+   "link_count": 0,
+   "link_to": "Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Order Acknowledgement",
+   "link_count": 0,
+   "link_to": "Order Acknowledgement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Order",
+   "link_count": 0,
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Registers and Reports",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Enquiry Register",
+   "link_count": 0,
+   "link_to": "Enquiry Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Project Enquiry Summary",
+   "link_count": 0,
+   "link_to": "Project Enquiry Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Marketing Plan vs Achievement",
+   "link_count": 0,
+   "link_to": "Marketing Plan vs Achievement",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Lost Order Register",
+   "link_count": 0,
+   "link_to": "Lost Order Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Enquiry Conversion Summary",
+   "link_count": 0,
+   "link_to": "Enquiry Conversion Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "PO Register",
+   "link_count": 0,
+   "link_to": "PO Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Client List",
+   "link_count": 0,
+   "link_to": "Client List",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Masters and Setup",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Customer",
+   "link_count": 0,
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Consultant",
+   "link_count": 0,
+   "link_to": "Consultant",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Market Sector",
+   "link_count": 0,
+   "link_to": "Market Sector",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Office",
+   "link_count": 0,
+   "link_to": "Sales Office",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Competitor",
+   "link_count": 0,
+   "link_to": "Competitor",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Opportunity Lost Reason",
+   "link_count": 0,
+   "link_to": "Opportunity Lost Reason",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Entraco CRM Settings",
+   "link_count": 0,
+   "link_to": "Entraco CRM Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "Entraco CRM",
+ "number_cards": [
+  {
+   "label": "Open Enquiries",
+   "number_card_name": "Open Enquiries"
+  },
+  {
+   "label": "Awaiting Technical Clearance",
+   "number_card_name": "Awaiting Technical Clearance"
+  },
+  {
+   "label": "Quoted - Decision Pending",
+   "number_card_name": "Quoted - Decision Pending"
+  },
+  {
+   "label": "Orders This Month",
+   "number_card_name": "Orders This Month"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 1,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Busduct Enquiry",
+   "link_to": "Busduct Enquiry",
+   "type": "DocType",
+   "stats_filter": "[[\"Busduct Enquiry\", \"status\", \"in\", [\"Open\", \"Under Technical Clearance\", \"Technically Cleared\", \"Quoted\", \"PO Received\"]]]"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Busduct Project",
+   "link_to": "Busduct Project",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "label": "Quotation",
+   "link_to": "Quotation",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Order Acknowledgement",
+   "link_to": "Order Acknowledgement",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Enquiry Register",
+   "link_to": "Enquiry Register",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Project Enquiry Summary",
+   "link_to": "Project Enquiry Summary",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Marketing Plan vs Achievement",
+   "link_to": "Marketing Plan vs Achievement",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Lost Order Register",
+   "link_to": "Lost Order Register",
+   "type": "Report"
+  }
+ ],
+ "title": "Entraco CRM",
+ "type": "Workspace"
+}

@@ -1,0 +1,72 @@
+# Entraco CRM (`entraco_crm`) — design notes
+
+Why the enquiry-to-order flow is built the way it is, on Frappe / ERPNext v16.
+
+## 1. A custom enquiry, not ERPNext Lead / Opportunity
+
+The sales team runs on the *Enquiry Register* (F-SALES-01): technical clearance dates, days to clear and to
+submit, make approved / not approved, product columns (sandwich, resin cast, combined, lighting, busbars,
+others) and offer values in INR / USD / EUR. ERPNext's Lead and Opportunity carry none of this and add a
+lead-qualification stage the business does not use. **Busduct Enquiry** is therefore its own doctype, and the
+standard Quotation and Sales Order are kept for pricing, taxes, GST and everything downstream.
+
+Open BRD question (ch. 4.7, Frappe CRM vs ERPNext CRM): this app does not depend on either; it can sit beside
+Frappe CRM later if Entraco wants its sales UI.
+
+## 2. One project, many enquirers
+
+`Busduct Project` is the *original client project*. Each contractor, OEM or the client itself who enquires gets
+its own `Busduct Enquiry` linked to that project, with its own enquirer, quotation and outcome. This gives:
+
+* the *Other enquiries on this project* table on every enquiry (who else has asked, at what offer, status),
+* the duplicate check on project + enquirer (warn / block / off),
+* the *Project Enquiry Summary* report (project → enquirers, lowest offer, who won).
+
+A new enquirer is captured as plain text on the enquiry and becomes an ERPNext Customer (with Contact and
+Address) only when it is quoted (*Create > Customer*), so the customer master is not filled with every enquirer.
+
+## 3. Status is derived
+
+`status` is read-only and recomputed on every save from the linked documents, in this order: submitted sales
+order → Order Received; lost → Lost; hold / regret / cancelled (the one manual field); acknowledgement
+approved → PO Received; submitted quotation → Quoted; cleared → Technically Cleared; forwarded → Under
+Technical Clearance; else Open. Hooks on Quotation and Sales Order (submit, cancel, update after submit)
+refresh the enquiry, so cancelling a document moves the enquiry back.
+
+## 4. Quotation revisions
+
+ERPNext's cancel-and-amend is the revision mechanism (Q-0001 → Q-0001-1). `quotation_revision` (Rev. on the
+F-Sales-02 print) is 0 for a new quotation and the amended-from revision + 1 after that. The enquiry always
+points at its latest submitted quotation, and the offer value is the quotation's net (basic) total in its
+currency, converted to INR for the registers.
+
+Lines made from enquiry rows without an item code use one non-stock item, `BUSDUCT-ETO` (created on first
+use, changeable in settings), with the product, rating, conductor, voltage, IP and configuration in the line
+description. When the item master and variants (BRD SAL-02, product configurator) are ready, rows can carry
+the real item code.
+
+## 5. Order acknowledgement = contract review
+
+F-SALES-06 doubles as the ISO 9001 cl. 8.2.3 *review of requirements* (BRD CRM-C03). It is submittable: four
+review points (technical, commercial, payment terms, delivery) must be ticked, and only a Sales Manager can
+submit (approve). The sales order is made from the approved acknowledgement (customer PO no. / date, delivery
+date, job no. carried across), and a sales order made from an enquiry's quotation is blocked at submit if no
+approved acknowledgement exists (switchable in settings).
+
+## 6. v16 navigation
+
+v16 has two desk navigations. This app ships for both:
+
+* **Apps** (the default on new sites): `add_to_apps_screen` with the app logo; a `Dock`
+  (`entraco_crm/dock/`) with three rail buttons and their own module icons (`public/icons/entraco-module-icons.svg`,
+  loaded by `app_include_icons`); one `Sidebar` per module (`<module>/sidebar/`).
+* **Desktop Icons** (the retiring grid): `desktop_icon/` (app icon + two child icons) with solid / subtle SVGs
+  in `public/icons/desktop_icons/`, and the old-format `workspace_sidebar/` files that earlier v16 releases read.
+
+## 7. Not in this phase (BRD references)
+
+* Metal-linked pricing: Metal Rate Master, copper basis, floor price, stale-rate check, PV billing (SAL-01…12).
+* Design-input task with SLD / BOQ to the Kerala team beyond the clearance to-do (CRM-06 / CRM-C02).
+* WhatsApp from the record (CRM-10), sales targets per salesperson / office.
+* Warranty certificate (F-Sales-07): issued after dispatch, belongs with delivery.
+* Discount approval workflow on Quotation (SAL-08): standard Workflow once the limits are agreed.

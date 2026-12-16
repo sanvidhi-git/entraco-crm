@@ -1,0 +1,37 @@
+<!-- Entraco CRM module icons for the desk dock (-soft) and the sidebar header (-duotone). -->
+<svg id="entraco-crm-module-symbols" aria-hidden="true" style="display: none;" class="icon" xmlns="http://www.w3.org/2000/svg">
+	<!-- busduct run: three conductors with a tap-off box -->
+	<symbol id="icon-busduct-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M3 5.5h18v3H3Z M3 10.5h18v3H3Z" class="soft-layer"/>
+		<path d="M3 5.5h18v3H3Z M3 10.5h18v3H3Z M3 15.5h18v3H3Z"/>
+		<path d="M9.5 18.5v2.5h5v-2.5" class="soft-accent-line"/>
+	</symbol>
+	<symbol id="icon-busduct-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M3 4.5h18v3.5H3Z M3 10.25h18v3.5H3Z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="M3 16h18v3.5H3Z M9.5 19.5h5V22h-5Z" style="fill: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))"/>
+	</symbol>
+	<!-- enquiry: register sheet with a magnifier -->
+	<symbol id="icon-enquiry-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M5 3h9.5L19 7.5V12a5 5 0 0 0-6.5 7.5H5Z" class="soft-layer"/>
+		<path d="M11.5 21H5V3h9.5L19 7.5V11"/>
+		<path d="M8 8h6 M8 11.5h5 M8 15h2.5"/>
+		<circle cx="16.5" cy="16.5" r="3" class="soft-accent-line"/>
+		<path d="m18.8 18.8 2.2 2.2" class="soft-accent-line"/>
+	</symbol>
+	<symbol id="icon-enquiry-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M5 2.5h9.5L19 7v5a6 6 0 0 0-7.5 9.5H5Z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path fill-rule="evenodd" d="M16.5 12.5a4 4 0 0 1 3.3 6.3l2 2-1.1 1.1-2-2a4 4 0 1 1-2.2-7.4Zm0 1.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z" style="fill: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))"/>
+	</symbol>
+	<!-- order booking: acknowledgement with a tick -->
+	<symbol id="icon-order-check-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M5 4.5h14V21H5Z" class="soft-layer"/>
+		<path d="M5 4.5h3 M16 4.5h3V21H5V4.5"/>
+		<path d="M8.5 3h7v3h-7Z"/>
+		<path d="m8.5 13.5 2.5 2.5 4.5-5" class="soft-accent-line"/>
+	</symbol>
+	<symbol id="icon-order-check-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M4.5 4h15v18h-15Z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="M8 2h8v4H8Z" style="fill: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))"/>
+		<path d="m7.6 13.4 1.3-1.3 2.1 2.1 4.1-4.6 1.4 1.2-5.4 6Z" style="fill: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))"/>
+	</symbol>
+</svg>

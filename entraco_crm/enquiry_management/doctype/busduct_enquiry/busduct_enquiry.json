@@ -1,0 +1,846 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_1",
+  "naming_series",
+  "enquiry_date",
+  "sales_office",
+  "enquiry_source",
+  "enquiry_type",
+  "column_2",
+  "status",
+  "hold_status",
+  "submission_due_date",
+  "priority",
+  "column_3",
+  "company",
+  "enquiry_owner",
+  "customer_reference",
+  "sector",
+  "section_4",
+  "busduct_project",
+  "project_name",
+  "end_client",
+  "column_5",
+  "project_location",
+  "consultant",
+  "make_approval_status",
+  "section_6",
+  "related_enquiries_html",
+  "section_7",
+  "party_type",
+  "customer",
+  "customer_name",
+  "gstin",
+  "mep_contractor",
+  "column_8",
+  "contact_person",
+  "mobile_no",
+  "email_id",
+  "city",
+  "address",
+  "tab_9",
+  "items",
+  "section_10",
+  "total_qty_mtr",
+  "rating_summary",
+  "estimated_value",
+  "column_11",
+  "sandwich_busduct",
+  "resin_cast_busduct",
+  "combined_busduct",
+  "column_12",
+  "lighting_bus_trunking",
+  "busbars",
+  "other_products",
+  "section_13",
+  "technical_requirements",
+  "tab_14",
+  "clearance_required",
+  "forward_to",
+  "forwarded_on",
+  "column_15",
+  "cleared_on",
+  "days_for_clearance",
+  "data_sheet",
+  "section_16",
+  "clearance_remarks",
+  "section_17",
+  "quotation",
+  "quotation_revision",
+  "offer_submission_date",
+  "days_for_submission",
+  "column_18",
+  "currency",
+  "offer_value",
+  "offer_value_inr",
+  "conversion_rate",
+  "column_19",
+  "expected_finalisation_date",
+  "probability",
+  "competitors_quoting",
+  "tab_20",
+  "follow_up_by",
+  "column_21",
+  "next_follow_up_date",
+  "section_22",
+  "follow_ups",
+  "tab_23",
+  "po_received",
+  "po_no",
+  "po_date",
+  "column_24",
+  "order_acknowledgement",
+  "sales_order",
+  "order_value",
+  "actual_finalisation_date",
+  "section_25",
+  "is_lost",
+  "lost_date",
+  "lost_reason",
+  "column_26",
+  "lost_to_competitor",
+  "competitor_price",
+  "lost_remarks",
+  "section_27",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_1",
+   "fieldtype": "Tab Break",
+   "label": "Enquiry"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "EBB-.YY.-.#####",
+   "default": "EBB-.YY.-.#####",
+   "hidden": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "enquiry_date",
+   "fieldtype": "Date",
+   "label": "Enquiry Received On",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 0,
+   "in_standard_filter": 0
+  },
+  {
+   "fieldname": "sales_office",
+   "fieldtype": "Link",
+   "label": "Sales Office",
+   "options": "Sales Office",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enquiry_source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Email\nPhone\nTender Portal\nConsultant Reference\nContractor\nOEM / Panel Builder\nWebsite\nExhibition\nExisting Customer\nOther",
+   "default": "Email"
+  },
+  {
+   "fieldname": "enquiry_type",
+   "fieldtype": "Select",
+   "label": "Enquiry Type",
+   "options": "Firm / Tender\nBudgetary\nRevision / Re-enquiry",
+   "default": "Firm / Tender"
+  },
+  {
+   "fieldname": "column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nUnder Technical Clearance\nTechnically Cleared\nQuoted\nPO Received\nOrder Received\nLost\nOn Hold\nRegretted\nCancelled",
+   "default": "Open",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "allow_on_submit": 0,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "hold_status",
+   "fieldtype": "Select",
+   "label": "Hold / Regret",
+   "options": "\nOn Hold\nRegretted\nCancelled",
+   "no_copy": 1,
+   "description": "Use when the enquiry is parked, regretted by Entraco or withdrawn by the customer"
+  },
+  {
+   "fieldname": "submission_due_date",
+   "fieldtype": "Date",
+   "label": "Offer Due On",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Medium\nHigh\nLow",
+   "default": "Medium"
+  },
+  {
+   "fieldname": "column_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "enquiry_owner",
+   "fieldtype": "Link",
+   "label": "Marketing Executive",
+   "options": "User",
+   "default": "__user",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer_reference",
+   "fieldtype": "Data",
+   "label": "Customer Enquiry / Tender Ref."
+  },
+  {
+   "fieldname": "sector",
+   "fieldtype": "Link",
+   "label": "Sector",
+   "options": "Market Sector",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_4",
+   "fieldtype": "Section Break",
+   "label": "Original Client Project"
+  },
+  {
+   "fieldname": "busduct_project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Busduct Project",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "description": "All contractors and OEMs enquiring for the same client project link to the same project"
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "fetch_from": "busduct_project.project_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "end_client",
+   "fieldtype": "Data",
+   "label": "End Client",
+   "fetch_from": "busduct_project.end_client",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "project_location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "fetch_from": "busduct_project.location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "consultant",
+   "fieldtype": "Link",
+   "label": "Consultant",
+   "options": "Consultant",
+   "fetch_from": "busduct_project.consultant",
+   "fetch_if_empty": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "make_approval_status",
+   "fieldtype": "Select",
+   "label": "Make Approved / Not Approved",
+   "options": "\nMake Approved\nMake Not Approved\nApproval Awaited",
+   "fetch_from": "busduct_project.make_approval_status",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "section_6",
+   "fieldtype": "Section Break",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "related_enquiries_html",
+   "fieldtype": "HTML",
+   "label": "Other Enquiries on this Project"
+  },
+  {
+   "fieldname": "section_7",
+   "fieldtype": "Section Break",
+   "label": "Enquirer"
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Select",
+   "label": "Enquirer Type",
+   "options": "EPC / MEP Contractor\nElectrical Contractor\nOEM / Panel Builder\nEnd Client\nConsultant\nTrader / Dealer\nOther",
+   "reqd": 1,
+   "default": "EPC / MEP Contractor",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "in_standard_filter": 1,
+   "description": "Leave empty for a new party; use 'Create > Customer' when quoting"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Enquirer Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "fetch_from": "customer.customer_name",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "gstin",
+   "fieldtype": "Data",
+   "label": "GSTIN"
+  },
+  {
+   "fieldname": "mep_contractor",
+   "fieldtype": "Data",
+   "label": "MEP Contractor",
+   "description": "Contractor executing the electrical package, when the enquirer is an OEM / panel builder or the client"
+  },
+  {
+   "fieldname": "column_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Tel. / Mobile No.",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "tab_9",
+   "fieldtype": "Tab Break",
+   "label": "Scope"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Busduct Requirement",
+   "options": "Busduct Enquiry Item"
+  },
+  {
+   "fieldname": "section_10",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_qty_mtr",
+   "fieldtype": "Float",
+   "label": "Total Busduct (Mtr)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rating_summary",
+   "fieldtype": "Data",
+   "label": "Rating(s)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Value",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sandwich_busduct",
+   "fieldtype": "Check",
+   "label": "Sandwich Busduct",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resin_cast_busduct",
+   "fieldtype": "Check",
+   "label": "Resin Cast Busduct",
+   "read_only": 1
+  },
+  {
+   "fieldname": "combined_busduct",
+   "fieldtype": "Check",
+   "label": "Combined Busduct",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lighting_bus_trunking",
+   "fieldtype": "Check",
+   "label": "Lighting Bus Trunking",
+   "read_only": 1
+  },
+  {
+   "fieldname": "busbars",
+   "fieldtype": "Check",
+   "label": "Busbars",
+   "read_only": 1
+  },
+  {
+   "fieldname": "other_products",
+   "fieldtype": "Check",
+   "label": "Others",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_13",
+   "fieldtype": "Section Break",
+   "label": "Technical Requirements"
+  },
+  {
+   "fieldname": "technical_requirements",
+   "fieldtype": "Text Editor",
+   "label": "Specification Notes / Deviations"
+  },
+  {
+   "fieldname": "tab_14",
+   "fieldtype": "Tab Break",
+   "label": "Clearance & Offer"
+  },
+  {
+   "fieldname": "clearance_required",
+   "fieldtype": "Check",
+   "label": "Technical Clearance Required",
+   "default": "1"
+  },
+  {
+   "fieldname": "forward_to",
+   "fieldtype": "Link",
+   "label": "Forwarded To / Cleared By",
+   "options": "User"
+  },
+  {
+   "fieldname": "forwarded_on",
+   "fieldtype": "Date",
+   "label": "Forwarded On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_15",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cleared_on",
+   "fieldtype": "Date",
+   "label": "Cleared On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "days_for_clearance",
+   "fieldtype": "Int",
+   "label": "No. of Days for Clearance",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "data_sheet",
+   "fieldtype": "Link",
+   "label": "Data Sheet",
+   "options": "Busduct Data Sheet",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_16",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "clearance_remarks",
+   "fieldtype": "Small Text",
+   "label": "Clearance Remarks",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_17",
+   "fieldtype": "Section Break",
+   "label": "Offer"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Latest Quotation",
+   "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "quotation_revision",
+   "fieldtype": "Int",
+   "label": "Quotation Rev.",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "offer_submission_date",
+   "fieldtype": "Date",
+   "label": "Offer Submitted On",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "days_for_submission",
+   "fieldtype": "Int",
+   "label": "No. of Days for Submission after Clearance",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "default": "INR"
+  },
+  {
+   "fieldname": "offer_value",
+   "fieldtype": "Currency",
+   "label": "Offer Value",
+   "options": "currency",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "offer_value_inr",
+   "fieldtype": "Currency",
+   "label": "Offer Value (INR)",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "INR"
+  },
+  {
+   "fieldname": "conversion_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate to INR",
+   "default": "1",
+   "precision": "4"
+  },
+  {
+   "fieldname": "column_19",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expected_finalisation_date",
+   "fieldtype": "Date",
+   "label": "Expected Finalisation"
+  },
+  {
+   "fieldname": "probability",
+   "fieldtype": "Percent",
+   "label": "Probability (%)",
+   "default": "50"
+  },
+  {
+   "fieldname": "competitors_quoting",
+   "fieldtype": "Small Text",
+   "label": "Competitors Quoting"
+  },
+  {
+   "fieldname": "tab_20",
+   "fieldtype": "Tab Break",
+   "label": "Follow Up"
+  },
+  {
+   "fieldname": "follow_up_by",
+   "fieldtype": "Link",
+   "label": "Follow Up By",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "column_21",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_follow_up_date",
+   "fieldtype": "Date",
+   "label": "Next Follow-up",
+   "in_list_view": 0,
+   "in_standard_filter": 0
+  },
+  {
+   "fieldname": "section_22",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "follow_ups",
+   "fieldtype": "Table",
+   "label": "Follow-ups",
+   "options": "Busduct Enquiry Follow Up"
+  },
+  {
+   "fieldname": "tab_23",
+   "fieldtype": "Tab Break",
+   "label": "Outcome"
+  },
+  {
+   "fieldname": "po_received",
+   "fieldtype": "Check",
+   "label": "PO Received",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "po_no",
+   "fieldtype": "Data",
+   "label": "Customer PO No.",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "po_date",
+   "fieldtype": "Date",
+   "label": "PO Date",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_24",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "order_acknowledgement",
+   "fieldtype": "Link",
+   "label": "Order Acknowledgement",
+   "options": "Order Acknowledgement",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "order_value",
+   "fieldtype": "Currency",
+   "label": "Final Order Value (INR)",
+   "options": "INR",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "actual_finalisation_date",
+   "fieldtype": "Date",
+   "label": "Actual Finalisation Date",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_25",
+   "fieldtype": "Section Break",
+   "label": "Lost Order",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "is_lost",
+   "fieldtype": "Check",
+   "label": "Lost",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "lost_date",
+   "fieldtype": "Date",
+   "label": "Lost On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "lost_reason",
+   "fieldtype": "Link",
+   "label": "Reason",
+   "options": "Opportunity Lost Reason",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_26",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lost_to_competitor",
+   "fieldtype": "Link",
+   "label": "Lost to Competitor",
+   "options": "Competitor",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "competitor_price",
+   "fieldtype": "Currency",
+   "label": "Competitor Price (INR)",
+   "options": "INR",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "lost_remarks",
+   "fieldtype": "Small Text",
+   "label": "Lost Remarks",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_27",
+   "fieldtype": "Section Break",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "Offer",
+   "link_doctype": "Busduct Data Sheet",
+   "link_fieldname": "busduct_enquiry"
+  },
+  {
+   "group": "Offer",
+   "link_doctype": "Quotation",
+   "link_fieldname": "busduct_enquiry"
+  },
+  {
+   "group": "Order",
+   "link_doctype": "Order Acknowledgement",
+   "link_fieldname": "busduct_enquiry"
+  },
+  {
+   "group": "Order",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "busduct_enquiry"
+  }
+ ],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Busduct Enquiry",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales User"
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "CRM Design Engineer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "title_field": "project_name",
+ "show_title_field_in_link": 0,
+ "search_fields": "project_name,customer_name,status",
+ "track_changes": 1,
+ "allow_import": 1,
+ "document_type": "Document",
+ "make_attachments_public": 0
+}

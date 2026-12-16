@@ -1,0 +1,39 @@
+{
+ "app": "entraco_crm",
+ "creation": "2026-12-16 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "busduct-soft",
+   "link_to": "Entraco CRM",
+   "link_type": "Sidebar",
+   "title": "Entraco CRM"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "enquiry-soft",
+   "link_to": "Enquiry Management",
+   "link_type": "Sidebar",
+   "title": "Enquiries"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "order-check-soft",
+   "link_to": "Order Booking",
+   "link_type": "Sidebar",
+   "title": "Order Booking"
+  }
+ ],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "entraco_crm",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

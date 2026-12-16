@@ -1,0 +1,464 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "busduct_enquiry",
+  "subject",
+  "project_name",
+  "column_1",
+  "customer_name",
+  "date",
+  "revision",
+  "prepared_by",
+  "section_2",
+  "make",
+  "product_code",
+  "applicable_standard",
+  "column_3",
+  "product_type",
+  "conductor",
+  "rating_amp",
+  "section_4",
+  "operated_voltage",
+  "insulation_voltage",
+  "rated_dielectric_voltage",
+  "rated_impulse_voltage",
+  "operated_current",
+  "operating_frequency",
+  "column_5",
+  "insulation_class",
+  "system_configuration",
+  "pollution_degree",
+  "degree_of_protection",
+  "earth",
+  "section_6",
+  "busbar_material",
+  "conductor_surface_treatment",
+  "busbar_insulator",
+  "column_7",
+  "busbar_dimension",
+  "current_density",
+  "section_8",
+  "construction_type",
+  "enclosure_material",
+  "column_9",
+  "enclosure_dimension",
+  "paint",
+  "section_10",
+  "joint_type",
+  "bolt_type",
+  "washers",
+  "column_11",
+  "expansion_joint",
+  "flexibles",
+  "section_12",
+  "temp_rise_enclosure",
+  "temp_rise_busbar",
+  "column_13",
+  "rated_icw",
+  "rated_ipk",
+  "section_14",
+  "routine_tests",
+  "column_15",
+  "busduct_measurement",
+  "section_16",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "DS-.YY.-.#####",
+   "default": "DS-.YY.-.#####",
+   "hidden": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "busduct_enquiry",
+   "fieldtype": "Link",
+   "label": "Enquiry",
+   "options": "Busduct Enquiry",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project",
+   "fetch_from": "busduct_enquiry.project_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer",
+   "fetch_from": "busduct_enquiry.customer_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today"
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Rev.",
+   "default": "0"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break",
+   "label": "1-3  General"
+  },
+  {
+   "fieldname": "make",
+   "fieldtype": "Data",
+   "label": "Make",
+   "default": "Entraco BKS"
+  },
+  {
+   "fieldname": "product_code",
+   "fieldtype": "Data",
+   "label": "Product Code"
+  },
+  {
+   "fieldname": "applicable_standard",
+   "fieldtype": "Data",
+   "label": "Applicable Standard",
+   "default": "IEC 61439-6"
+  },
+  {
+   "fieldname": "column_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "product_type",
+   "fieldtype": "Select",
+   "label": "Product",
+   "options": "Sandwich Busduct\nResin Cast Busduct\nCombined Busduct\nLighting Bus Trunking\nBusbars\nIsolated Phase Busduct\nTap-off Box\nOthers"
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Select",
+   "label": "Conductor",
+   "options": "\nCopper\nAluminium"
+  },
+  {
+   "fieldname": "rating_amp",
+   "fieldtype": "Int",
+   "label": "Rating (A)"
+  },
+  {
+   "fieldname": "section_4",
+   "fieldtype": "Section Break",
+   "label": "4  Application Data"
+  },
+  {
+   "fieldname": "operated_voltage",
+   "fieldtype": "Data",
+   "label": "4.1 Operated Voltage - AC"
+  },
+  {
+   "fieldname": "insulation_voltage",
+   "fieldtype": "Data",
+   "label": "4.2 Insulation Voltage - AC/DC"
+  },
+  {
+   "fieldname": "rated_dielectric_voltage",
+   "fieldtype": "Data",
+   "label": "4.3 Rated Dielectric Voltage"
+  },
+  {
+   "fieldname": "rated_impulse_voltage",
+   "fieldtype": "Data",
+   "label": "4.4 Rated Impulse Withstand Voltage"
+  },
+  {
+   "fieldname": "operated_current",
+   "fieldtype": "Data",
+   "label": "4.5 Operated Current"
+  },
+  {
+   "fieldname": "operating_frequency",
+   "fieldtype": "Data",
+   "label": "4.6 Operating Frequency",
+   "default": "50 Hz"
+  },
+  {
+   "fieldname": "column_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "insulation_class",
+   "fieldtype": "Data",
+   "label": "4.7 Insulation Class"
+  },
+  {
+   "fieldname": "system_configuration",
+   "fieldtype": "Data",
+   "label": "4.8 System Configuration"
+  },
+  {
+   "fieldname": "pollution_degree",
+   "fieldtype": "Data",
+   "label": "4.9 Pollution Degree"
+  },
+  {
+   "fieldname": "degree_of_protection",
+   "fieldtype": "Data",
+   "label": "4.10 Degree of Protection"
+  },
+  {
+   "fieldname": "earth",
+   "fieldtype": "Data",
+   "label": "4.11 Earth"
+  },
+  {
+   "fieldname": "section_6",
+   "fieldtype": "Section Break",
+   "label": "5  Busbar"
+  },
+  {
+   "fieldname": "busbar_material",
+   "fieldtype": "Data",
+   "label": "5.1 Material"
+  },
+  {
+   "fieldname": "conductor_surface_treatment",
+   "fieldtype": "Data",
+   "label": "5.2 Conductor Surface Treatment"
+  },
+  {
+   "fieldname": "busbar_insulator",
+   "fieldtype": "Data",
+   "label": "5.3 Busbar Insulator"
+  },
+  {
+   "fieldname": "column_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "busbar_dimension",
+   "fieldtype": "Data",
+   "label": "5.4 Busbar Dimension"
+  },
+  {
+   "fieldname": "current_density",
+   "fieldtype": "Data",
+   "label": "5.5 Current Density (A/mm²)"
+  },
+  {
+   "fieldname": "section_8",
+   "fieldtype": "Section Break",
+   "label": "6  Construction"
+  },
+  {
+   "fieldname": "construction_type",
+   "fieldtype": "Data",
+   "label": "6.1 Type"
+  },
+  {
+   "fieldname": "enclosure_material",
+   "fieldtype": "Data",
+   "label": "6.2 Enclosure Material"
+  },
+  {
+   "fieldname": "column_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enclosure_dimension",
+   "fieldtype": "Data",
+   "label": "6.3 Enclosure Dimension"
+  },
+  {
+   "fieldname": "paint",
+   "fieldtype": "Data",
+   "label": "6.4 Paint"
+  },
+  {
+   "fieldname": "section_10",
+   "fieldtype": "Section Break",
+   "label": "7-8  Joints and Expansion"
+  },
+  {
+   "fieldname": "joint_type",
+   "fieldtype": "Data",
+   "label": "7.1 Type of Joint"
+  },
+  {
+   "fieldname": "bolt_type",
+   "fieldtype": "Data",
+   "label": "7.2 Bolt Type"
+  },
+  {
+   "fieldname": "washers",
+   "fieldtype": "Data",
+   "label": "7.3 Washers"
+  },
+  {
+   "fieldname": "column_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expansion_joint",
+   "fieldtype": "Data",
+   "label": "8 Expansion Joint"
+  },
+  {
+   "fieldname": "flexibles",
+   "fieldtype": "Data",
+   "label": "8.1 Flexibles"
+  },
+  {
+   "fieldname": "section_12",
+   "fieldtype": "Section Break",
+   "label": "9-12  Ratings"
+  },
+  {
+   "fieldname": "temp_rise_enclosure",
+   "fieldtype": "Data",
+   "label": "9 Temperature Rise at Enclosure"
+  },
+  {
+   "fieldname": "temp_rise_busbar",
+   "fieldtype": "Data",
+   "label": "10 Temperature Rise at Busbar"
+  },
+  {
+   "fieldname": "column_13",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rated_icw",
+   "fieldtype": "Data",
+   "label": "11 Rated Short-time Withstand Current Icw"
+  },
+  {
+   "fieldname": "rated_ipk",
+   "fieldtype": "Data",
+   "label": "12 Rated Peak Withstand Current Ipk"
+  },
+  {
+   "fieldname": "section_14",
+   "fieldtype": "Section Break",
+   "label": "13-14  Tests and Measurement"
+  },
+  {
+   "fieldname": "routine_tests",
+   "fieldtype": "Small Text",
+   "label": "13 Routine Tests / Verification",
+   "default": "1. Visual and dimensional check\n2. Insulation resistance test\n3. High voltage (dielectric) test\n4. Millivolt drop test"
+  },
+  {
+   "fieldname": "column_15",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "busduct_measurement",
+   "fieldtype": "Small Text",
+   "label": "14 Bus-duct Measurement"
+  },
+  {
+   "fieldname": "section_16",
+   "fieldtype": "Section Break",
+   "label": "Remarks",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Busduct Data Sheet",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales User"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "CRM Design Engineer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "title_field": "subject",
+ "track_changes": 1,
+ "default_print_format": "Busduct Data Sheet"
+}

@@ -1,0 +1,4 @@
+Copyright (c) 2026 Entraco BKS Busduct Pvt. Ltd.
+Developed by Sanvidhi Tech Pvt. Ltd. All custom code in this repository is owned by Entraco BKS Busduct Pvt. Ltd.
+
+Licensed under the GNU General Public License v3.0 (same as Frappe and ERPNext).
