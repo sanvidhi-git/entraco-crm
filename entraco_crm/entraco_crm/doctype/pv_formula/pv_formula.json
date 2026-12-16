@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "formula_name",
+  "method",
+  "enabled",
+  "column_1",
+  "method_html",
+  "section_2",
+  "components",
+  "fixed_portion_pct",
+  "section_3",
+  "base_lag_days",
+  "reference_lag_days",
+  "column_4",
+  "ceiling_pct",
+  "threshold_pct",
+  "section_5",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "formula_name",
+   "fieldtype": "Data",
+   "label": "Formula Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "label": "Method",
+   "options": "Straight Index\nIEEMA",
+   "reqd": 1,
+   "default": "Straight Index",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "method_html",
+   "fieldtype": "HTML",
+   "label": "Method",
+   "options": "<p class='small text-muted'><b>Straight Index</b>: PV = content of each index in the dispatched qty x (rate on reference date - basis rate).<br><b>IEEMA</b>: PV = dispatched value / 100 x [F + a(A/A0) + b(B/B0) + ...] - dispatched value, where F is the fixed portion, a, b... the weights (%) and A0, B0... the index values on the base date (frozen on the order).</p>"
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break",
+   "label": "Indices"
+  },
+  {
+   "fieldname": "components",
+   "fieldtype": "Table",
+   "label": "Indices and Weights",
+   "options": "PV Formula Component",
+   "description": "Straight Index: the indices covered (leave empty to cover every material marked 'Covered by Straight-index PV'). IEEMA: each index with its weight %; the fixed portion is 100 - total of weights."
+  },
+  {
+   "fieldname": "fixed_portion_pct",
+   "fieldtype": "Percent",
+   "label": "Fixed Portion (%)",
+   "read_only": 1,
+   "depends_on": "eval:doc.method=='IEEMA'"
+  },
+  {
+   "fieldname": "section_3",
+   "fieldtype": "Section Break",
+   "label": "Dates and Limits"
+  },
+  {
+   "fieldname": "base_lag_days",
+   "fieldtype": "Int",
+   "label": "Base Date: Days Before Pricing Date",
+   "default": "0",
+   "description": "IEEMA usually takes the index of the month before the tender / offer date (about 30 days)"
+  },
+  {
+   "fieldname": "reference_lag_days",
+   "fieldtype": "Int",
+   "label": "Reference Date: Days Before Dispatch",
+   "default": "0",
+   "description": "IEEMA usually takes the index of the month before delivery (about 30 days)"
+  },
+  {
+   "fieldname": "column_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ceiling_pct",
+   "fieldtype": "Percent",
+   "label": "Ceiling (% of dispatched value, 0 = none)",
+   "description": "PV on a dispatch is capped at this % of its value, up or down"
+  },
+  {
+   "fieldname": "threshold_pct",
+   "fieldtype": "Percent",
+   "label": "Threshold (% of dispatched value)",
+   "description": "No PV when the variation is smaller than this % of the value"
+  },
+  {
+   "fieldname": "section_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Clause Wording / Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "PV Formula",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:formula_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "allow_rename": 1
+}

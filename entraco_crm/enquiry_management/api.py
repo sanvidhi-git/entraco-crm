@@ -167,6 +167,10 @@ def make_quotation(enquiry):
 		"busduct_project": doc.busduct_project,
 		"entraco_subject": f"Supply of busduct system for {doc.project_name or doc.busduct_project}"[:140],
 	})
+	# a customer mapped to a PV formula is quoted on a price-variation clause with that formula
+	pv_formula = frappe.db.get_value("Customer", doc.customer, "pv_formula")
+	if pv_formula:
+		q.update({"price_basis": "Price Variation Clause", "pv_formula": pv_formula})
 	for row in doc.items:
 		item_code = row.item_code or fallback or default_busduct_item()
 		if not row.item_code:

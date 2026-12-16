@@ -81,8 +81,13 @@ v16 has two desk navigations. This app ships for both:
 * Floor approval records the net total it was approved at. A later, lower net total clears it.
 * The order acknowledgement can adjust the basis in the contract review. The sales order takes the
   acknowledgement's basis and the quotation's content, both read-only.
+* PV formulas are masters mapped to the customer, but the quotation keeps a frozen copy (method, fixed %, lags,
+  ceiling, threshold, and for IEEMA each index's base value and date in `pv_components`). Changing a formula or
+  a customer's mapping later does not change an order already taken. IEEMA PV applies to the value of every
+  dispatched line (`base_net_amount`), and straight-index PV only to index-linked lines with content. Threshold and
+  ceiling apply per dispatch line.
 * Price variation is a statement, not an automatic invoice: the PV clause wording (reference date, threshold,
-  which materials, IEEMA formula or straight index; BRD 5.7) is still open, so accounts raise the PV invoice or
+  weights; BRD 5.7) is still to be confirmed per customer, so accounts raise the PV invoice or
   credit note from the statement. The *Price Variation Applies* flag on a material keeps it out of PV when the
   clause does not cover it.
 * Fieldnames keep the `metal_` prefix of the first copper / aluminium-only version (for example `metal_linked`,

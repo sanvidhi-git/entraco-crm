@@ -1,10 +1,11 @@
 {
  "actions": [],
- "creation": "2026-12-16 20:00:00.000000",
+ "creation": "2026-12-16 21:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "material_name",
+  "index_name",
+  "index_type",
   "material_group",
   "uom",
   "column_1",
@@ -17,18 +18,29 @@
  ],
  "fields": [
   {
-   "fieldname": "material_name",
+   "fieldname": "index_name",
    "fieldtype": "Data",
-   "label": "Material",
+   "label": "Index Name",
    "reqd": 1,
    "unique": 1,
    "in_list_view": 1
   },
   {
+   "fieldname": "index_type",
+   "fieldtype": "Select",
+   "label": "Index Type",
+   "options": "Material Rate\nPublished Index",
+   "default": "Material Rate",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Material Rate: price of a metal or material per UOM, used to price quotation lines. Published Index: a value such as the IEEMA basic price, WPI or CPI-IW, used in PV formulas."
+  },
+  {
    "fieldname": "material_group",
    "fieldtype": "Select",
    "label": "Group",
-   "options": "Conductor Metal\nPlating / Alloying Metal\nStructural Metal\nInsulation and Polymer\nOther",
+   "options": "Conductor Metal\nPlating / Alloying Metal\nStructural Metal\nInsulation and Polymer\nEconomic / Labour Index\nOther",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -39,8 +51,8 @@
    "label": "Rate per UOM",
    "options": "UOM",
    "default": "Kg",
-   "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.index_type=='Material Rate'"
   },
   {
    "fieldname": "column_1",
@@ -50,7 +62,7 @@
    "fieldname": "default_source",
    "fieldtype": "Select",
    "label": "Default Index / Source",
-   "options": "MCX\nLME\nIEEMA\nJPC (Steel)\nSupplier Quote\nInternal\nOther",
+   "options": "MCX\nLME\nIEEMA\nJPC (Steel)\nOffice of Economic Adviser (WPI)\nLabour Bureau (CPI-IW)\nSupplier Quote\nInternal\nOther",
    "default": "Supplier Quote"
   },
   {
@@ -62,9 +74,9 @@
   {
    "fieldname": "pv_applicable",
    "fieldtype": "Check",
-   "label": "Price Variation Applies",
+   "label": "Covered by Straight-index PV",
    "default": "1",
-   "description": "Included in the price variation statement of orders on a price-variation clause"
+   "description": "Included in straight-index price variation when the customer's PV formula lists no indices of its own"
   },
   {
    "fieldname": "enabled",
@@ -80,15 +92,15 @@
   {
    "fieldname": "description",
    "fieldtype": "Small Text",
-   "label": "Description / Grade"
+   "label": "Description / Grade / Publication"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 20:00:00.000000",
+ "modified": "2026-12-16 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
- "name": "Price Index Material",
+ "name": "Price Index",
  "owner": "Administrator",
  "permissions": [
   {
@@ -156,10 +168,10 @@
  "sort_field": "material_group",
  "sort_order": "ASC",
  "states": [],
- "autoname": "field:material_name",
+ "autoname": "field:index_name",
  "naming_rule": "By fieldname",
  "track_changes": 1,
  "allow_import": 1,
  "allow_rename": 1,
- "search_fields": "material_group"
+ "search_fields": "index_type,material_group"
 }

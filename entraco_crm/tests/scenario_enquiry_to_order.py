@@ -202,6 +202,15 @@ def run():
 
 	X.customer = check("3.2 customer, contact and address created from the enquirer", customer, SALES_USER)
 
+	def map_formula():
+		ok(frappe.db.get_value("PV Formula", "IEEMA - Copper Busduct", "fixed_portion_pct") == 15, "IEEMA formula seeded, fixed 15%")
+		c = frappe.get_doc("Customer", X.customer)
+		c.pv_formula = "Straight Index - All Materials"
+		c.save()
+		return c.pv_formula
+
+	check("3.2a customer mapped to the straight-index PV formula", map_formula, SALES_MANAGER)
+
 	# line 1 content per metre: 38 kg copper (from the enquiry), and from the item: 12 kg CRCA steel, 0.5 kg epoxy, 0.05 kg tin
 	CONTENT = {"Copper": 38, "Steel - CRCA Sheet": 12, "Epoxy Powder Coating": 0.5, "Tin": 0.05}
 	TODAY = {"Copper": 900, "Steel - CRCA Sheet": 80, "Epoxy Powder Coating": 400, "Tin": 3000}
@@ -213,7 +222,7 @@ def run():
 	def index_rates():
 		from entraco_crm.entraco_crm.index_pricing import get_index_rate
 
-		ok(frappe.db.count("Price Index Material") >= 15, "metals and critical materials seeded")
+		ok(frappe.db.count("Price Index") >= 15, "metals and critical materials seeded")
 		rows = [(m, OLD[m], -10, "MCX") for m in OLD] + [("Copper", 900, 0, "MCX"), ("Tin", 3000, 0, "MCX"), ("Aluminium", 250, 0, "MCX")]
 		for material, rate, days, source in rows:
 			key = {"material": material, "rate_date": add_days(nowdate(), days), "source": source}
@@ -248,6 +257,8 @@ def run():
 		ok(line.metal_linked and content == CONTENT, f"content from enquiry (Cu 38) and item: {content}")
 		basis = {b.material: flt(b.rate) for b in q.material_basis}
 		ok(basis == TODAY, f"basis {basis}")
+		ok(q.price_basis == "Price Variation Clause" and q.pv_formula == "Straight Index - All Materials"
+			and q.pv_method == "Straight Index", "PV clause and formula from the customer")
 		ok(flt(line.metal_cost_per_unit) == cost(TODAY) and flt(line.rate) == cost(TODAY) + 18000, f"rate {line.rate}")
 		ok(flt(line.floor_rate) == round(cost(TODAY) * 1.15, 2), f"floor {line.floor_rate}")
 		steel = next(b for b in q.material_basis if b.material == "Steel - CRCA Sheet")
@@ -400,6 +411,7 @@ def run():
 		ok(d.quotation == X.q2 and d.customer == X.customer and len(d.items) == 2, "prefilled from quotation")
 		basis = {b.material: flt(b.rate) for b in d.material_basis}
 		ok(d.price_basis == "Price Variation Clause" and basis == TODAY, f"basis carried {basis}")
+		ok(d.pv_formula == "Straight Index - All Materials" and d.pv_method == "Straight Index", "PV formula carried")
 		ok(d.job_no == name, d.job_no)
 		X.oa = name
 		return f"{name} job {d.job_no}"
@@ -446,6 +458,7 @@ def run():
 		ok(frappe.db.get_value("Quotation", X.q2, "status") == "Ordered", "quotation ordered")
 		basis = {b.material: flt(b.rate) for b in so.material_basis}
 		ok(so.price_basis == "Price Variation Clause" and basis == TODAY, f"basis locked on the order {basis}")
+		ok(so.pv_method == "Straight Index", "PV formula frozen on the order")
 		content = {c.material: flt(c.qty_per_unit) for c in so.material_content if c.line_key == so.items[0].line_key}
 		ok(so.items[0].metal_linked and content == CONTENT, f"material content on order lines {content}")
 		X.so = name
@@ -468,21 +481,66 @@ def run():
 		from entraco_crm.order_booking.report.price_variation_statement.price_variation_statement import execute as pv
 		from entraco_crm.order_booking.report.open_order_material_exposure.open_order_material_exposure import execute as exposure
 
-		rows = {r["material"]: r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]}
+		rows = {r["index"]: r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]}
 		ok(set(rows) == set(CONTENT), f"one PV row per material: {list(rows)}")
-		ok(flt(rows["Copper"]["material_qty"]) == 1900 and flt(rows["Copper"]["pv_amount"]) == 1900 * 60, rows["Copper"])
-		ok(flt(rows["Steel - CRCA Sheet"]["material_qty"]) == 600 and flt(rows["Steel - CRCA Sheet"]["pv_amount"]) == 600 * 6,
+		ok(flt(rows["Copper"]["index_qty"]) == 1900 and flt(rows["Copper"]["pv_amount"]) == 1900 * 60, rows["Copper"])
+		ok(flt(rows["Steel - CRCA Sheet"]["index_qty"]) == 600 and flt(rows["Steel - CRCA Sheet"]["pv_amount"]) == 600 * 6,
 			rows["Steel - CRCA Sheet"])
 		ok(flt(rows["Tin"]["pv_amount"]) == 0 and flt(rows["Epoxy Powder Coating"]["pv_amount"]) == 0, "unchanged rates: no PV")
 		total = sum(flt(r["pv_amount"]) for r in rows.values())
-		ex = {r["material"]: r for r in exposure(frappe._dict(customer=X.customer))[1] if r["sales_order"] == X.so}
-		ok(flt(ex["Copper"]["pending_material_qty"]) == 70 * 38 and flt(ex["Copper"]["pv_recoverable"]) == 70 * 38 * 60, ex.get("Copper"))
+		ex = {r["index"]: r for r in exposure(frappe._dict(customer=X.customer))[1] if r["sales_order"] == X.so}
+		ok(flt(ex["Copper"]["pending_index_qty"]) == 70 * 38 and flt(ex["Copper"]["pv_recoverable"]) == 70 * 38 * 60, ex.get("Copper"))
+		ok(flt(ex["Copper"]["cost_change"]) == 70 * 38 * 60 and flt(ex["Copper"]["net_margin_impact"]) == 0, "cost change fully recovered")
 		ok(flt(ex["Steel - CRCA Sheet"]["pv_recoverable"]) == 70 * 12 * 6, ex.get("Steel - CRCA Sheet"))
 		return (f"50 m dispatched: Cu 1,900 kg x (960-900) = {1900 * 60:,} + CRCA 600 kg x (86-80) = {600 * 6:,}; PV {total:,.0f}. "
 			f"Open 70 m recoverable: Cu {70 * 38 * 60:,} + CRCA {70 * 12 * 6:,}")
 
 	check("6.7 dispatch on a PV-clause order: price variation per material and open-order exposure at new copper and steel rates",
 		dispatch_pv, SALES_MANAGER)
+
+	IEEMA = {"IEEMA Copper Wire Bars": (800, 880), "IEEMA CRCA Sheet": (70, 70), "WPI All Commodities": (150, 153),
+		"CPI-IW All India": (130, 130)}
+
+	def ieema():
+		from entraco_crm.entraco_crm.index_pricing import compute_pv
+
+		for index, (base, new) in IEEMA.items():
+			for days, value in ((-40, base), (-15, new)):
+				key = {"material": index, "rate_date": add_days(nowdate(), days), "source": "IEEMA"}
+				if frappe.db.exists("Price Index Rate", key):
+					frappe.db.set_value("Price Index Rate", key, "rate", value)
+				else:
+					frappe.get_doc({"doctype": "Price Index Rate", **key, "rate": value}).insert()
+		d = enquiry(f"Gridline Switchgear {TAG}", "OEM / Panel Builder", [
+			{"product_type": "Sandwich Busduct", "rating_amp": 2500, "conductor": "Copper", "quantity": 80, "uom": "Mtr",
+				"metal_kg_per_unit": 24, "conversion_value_per_unit": 12000},
+		], mep_contractor="", clearance_required=0)
+		customer = create_customer(d.name)
+		frappe.db.set_value("Customer", customer, "pv_formula", "IEEMA - Copper Busduct")
+		q = frappe.get_doc("Quotation", make_quotation(d.name))
+		ok(q.price_basis == "Price Variation Clause" and q.pv_method == "IEEMA" and flt(q.pv_fixed_pct) == 15, "IEEMA clause from customer")
+		ok(int(q.pv_reference_lag_days) == 30, q.pv_reference_lag_days)
+		base = {c.price_index: (flt(c.base_value), str(c.base_date)) for c in q.pv_components}
+		ok(base == {k: (v[0], add_days(nowdate(), -40)) for k, v in IEEMA.items()}, f"base values frozen {base}")
+		html = frappe.get_print("Quotation", q.name, print_format="Busduct Quotation")
+		ok("IEEMA formula" in html and "WPI All Commodities" in html, "IEEMA clause printed")
+		# dispatch worth 10,00,000 twenty days from now: reference date = dispatch - 30 days (picks the values of 15 days ago)
+		ctx = frappe._dict({**{f: q.get(f) for f in ("price_basis", "pv_method", "pv_reference_lag_days", "pv_ceiling_pct",
+			"pv_threshold_pct")}, "components": q.pv_components, "basis": {}, "lines": {}, "rates": {}})
+		rows = compute_pv(ctx, None, 1, 1000000, add_days(nowdate(), 20))
+		pv = {r.index: round(r.pv, 2) for r in rows}
+		ok(pv == {"IEEMA Copper Wire Bars": 50000, "IEEMA CRCA Sheet": 0, "WPI All Commodities": 3000, "CPI-IW All India": 0}, pv)
+		ctx.pv_ceiling_pct = 5
+		capped = round(sum(r.pv for r in compute_pv(ctx, None, 1, 1000000, add_days(nowdate(), 20))), 2)
+		ok(capped == 50000, f"ceiling 5%: {capped}")
+		ctx.pv_ceiling_pct, ctx.pv_threshold_pct = 0, 6
+		ok(sum(r.pv for r in compute_pv(ctx, None, 1, 1000000, add_days(nowdate(), 20))) == 0, "below 6% threshold: no PV")
+		frappe.delete_doc("Quotation", q.name)
+		return ("P0 10,00,000: 50% x (880/800 - 1) + 15% x (153/150 - 1) = 50,000 + 3,000 = PV 53,000; "
+			"with a 5% ceiling 50,000; with a 6% threshold nil")
+
+	check("6.8 customer mapped to the IEEMA formula: base indices frozen on the quotation; PV = P0/100 x [F + sum(w x I/I0)] - P0",
+		ieema, SALES_MANAGER)
 
 	# ---------------------------------------------------------------- 7. registers
 	def reports():

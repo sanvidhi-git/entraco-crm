@@ -10,7 +10,8 @@ frappe.ui.form.on("Quotation", {
 				frm.doc.quotation_to === "Customer" && frm.doc.party_name ? { customer: frm.doc.party_name } : {}
 			),
 		}));
-		frm.set_query("material", "material_content", () => ({ filters: { enabled: 1 } }));
+		frm.set_query("material", "material_content", () => ({ filters: { enabled: 1, index_type: "Material Rate" } }));
+		frm.set_query("pv_formula", () => ({ filters: { enabled: 1 } }));
 	},
 	refresh(frm) {
 		if (frm.doc.docstatus === 1 && frm.doc.busduct_enquiry && ["Open", "Replied", "Partially Ordered"].includes(frm.doc.status)) {
@@ -48,6 +49,14 @@ frappe.ui.form.on("Quotation", {
 			if (notes.length) frm.dashboard.set_headline_alert(notes.join("<br>"), "orange");
 		});
 	},
+});
+
+frappe.ui.form.on("Quotation", "price_basis", (frm) => {
+	if (frm.doc.price_basis === "Price Variation Clause" && !frm.doc.pv_formula && frm.doc.quotation_to === "Customer" && frm.doc.party_name) {
+		frappe.db.get_value("Customer", frm.doc.party_name, "pv_formula").then((r) => {
+			if (r.message && r.message.pv_formula) frm.set_value("pv_formula", r.message.pv_formula);
+		});
+	}
 });
 
 frappe.ui.form.on("Quotation Item", {

@@ -1,53 +1,56 @@
-"""Open orders at today's index rates (BRD 5.6 'margin at current metal rate for open orders'): the undelivered
-content of every indexed material on each open order, valued at its basis rate and at the current rate. On a
-firm-price order the difference is margin lost or gained; on a price-variation order it is recoverable through
-PV billing (for materials the clause covers)."""
+"""Open orders at today's index rates (BRD 5.6 'margin at current metal rate for open orders').
+
+For the undelivered part of each open order line: the cost change of each material in it (content x (current rate
+- basis rate)), and the PV recoverable from the customer under the order's frozen PV formula (straight index or
+IEEMA, as if dispatched today). Net margin impact = PV recoverable - cost change. On a firm-price order nothing is
+recoverable, so the whole cost change hits the margin."""
 
 import frappe
 from frappe import _
 from frappe.utils import flt, nowdate
 
-from entraco_crm.entraco_crm.index_pricing import PV_CLAUSE, get_index_rate, order_basis
+from entraco_crm.entraco_crm.index_pricing import _rate, compute_pv, order_pv_context
 
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
-	cond = ["so.docstatus = 1", "so.status not in ('Completed', 'Closed', 'Stopped')", "soi.metal_linked = 1",
-		"soi.qty > soi.delivered_qty"]
+	cond = ["so.docstatus = 1", "so.status not in ('Completed', 'Closed', 'Stopped')", "soi.qty > soi.delivered_qty",
+		"(soi.metal_linked = 1 or so.price_basis = 'Price Variation Clause')"]
 	values = {}
 	for key, col in (("company", "so.company"), ("customer", "so.customer"), ("price_basis", "so.price_basis")):
 		if f.get(key):
 			cond.append(f"{col} = %({key})s")
 			values[key] = f.get(key)
-	rows = frappe.db.sql(f"""select so.name as sales_order, so.customer_name, so.price_basis, so.metal_rate_date,
-			so.delivery_date, soi.name as so_detail, soi.item_code, soi.qty, soi.delivered_qty
+	rows = frappe.db.sql(f"""select so.name as sales_order, so.customer_name, so.price_basis, so.pv_formula, so.delivery_date,
+			soi.name as so_detail, soi.item_code, soi.qty, soi.delivered_qty, soi.base_net_rate
 		from `tabSales Order Item` soi join `tabSales Order` so on so.name = soi.parent
 		where {" and ".join(cond)} order by so.delivery_date, so.name, soi.idx""", values, as_dict=True)
 	on_date = f.as_on_date or nowdate()
-	orders, current, uoms = {}, {}, {}
+	orders = {}
 	data = []
 	for r in rows:
-		if r.sales_order not in orders:
-			orders[r.sales_order] = order_basis(r.sales_order)
-		basis, lines = orders[r.sales_order]
+		ctx = orders.get(r.sales_order) or orders.setdefault(r.sales_order, order_pv_context(r.sales_order))
+		ctx.pv_reference_lag_days = 0  # exposure is at the as-on date
 		pending = flt(r.qty) - flt(r.delivered_qty)
-		for c in lines.get(r.so_detail, []):
-			if f.material and c.material != f.material:
-				continue
-			if c.material not in current:
-				current[c.material] = get_index_rate(c.material, on_date)
-				uoms[c.material] = frappe.db.get_value("Price Index Material", c.material, "uom")
-			rate = flt(current[c.material].rate) if current[c.material] else 0
-			base = flt(basis.get(c.material))
+		by_index = {}
+		for c in ctx.lines.get(r.so_detail, []):
+			current = _rate(ctx, c.material, on_date)
+			basis = flt(ctx.basis.get(c.material))
 			mqty = pending * flt(c.qty_per_unit)
-			impact = (rate - base) * mqty if rate else 0
-			recoverable = r.price_basis == PV_CLAUSE and c.pv_applicable
+			by_index[c.material] = frappe._dict(index=c.material, uom=c.uom, qty=mqty, basis=basis, current=current,
+				cost_change=(current - basis) * mqty if current else 0, pv=0)
+		for p in compute_pv(ctx, r.so_detail, pending, pending * flt(r.base_net_rate), on_date):
+			row = by_index.setdefault(p.index, frappe._dict(index=p.index, uom=None, qty=0, basis=p.basis, current=p.current,
+				cost_change=0, pv=0))
+			row.pv += p.pv
+		for x in by_index.values():
+			if f.price_index and x.index != f.price_index:
+				continue
 			data.append({
 				"sales_order": r.sales_order, "customer_name": r.customer_name, "price_basis": r.price_basis,
-				"delivery_date": r.delivery_date, "item_code": r.item_code, "material": c.material, "pending_qty": pending,
-				"pending_material_qty": mqty, "uom": uoms[c.material], "basis_date": r.metal_rate_date, "basis_rate": base,
-				"current_rate": rate, "value_at_basis": base * mqty, "value_at_current": rate * mqty,
-				"margin_impact": 0 if recoverable else -impact, "pv_recoverable": impact if recoverable else 0,
+				"pv_formula": r.pv_formula, "delivery_date": r.delivery_date, "item_code": r.item_code, "pending_qty": pending,
+				"index": x.index, "pending_index_qty": x.qty or None, "uom": x.uom, "basis": x.basis, "current": x.current,
+				"cost_change": x.cost_change, "pv_recoverable": x.pv, "net_margin_impact": x.pv - x.cost_change,
 			})
 	return columns(), data
 
@@ -55,19 +58,18 @@ def execute(filters=None):
 def columns():
 	return [
 		{"label": _("Sales Order"), "fieldname": "sales_order", "fieldtype": "Link", "options": "Sales Order", "width": 140},
-		{"label": _("Customer"), "fieldname": "customer_name", "fieldtype": "Data", "width": 160},
+		{"label": _("Customer"), "fieldname": "customer_name", "fieldtype": "Data", "width": 150},
 		{"label": _("Price Basis"), "fieldname": "price_basis", "fieldtype": "Data", "width": 110},
+		{"label": _("PV Formula"), "fieldname": "pv_formula", "fieldtype": "Link", "options": "PV Formula", "width": 140},
 		{"label": _("Delivery Date"), "fieldname": "delivery_date", "fieldtype": "Date", "width": 100},
 		{"label": _("Item"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
-		{"label": _("Material"), "fieldname": "material", "fieldtype": "Link", "options": "Price Index Material", "width": 140},
 		{"label": _("Pending Qty"), "fieldname": "pending_qty", "fieldtype": "Float", "width": 90},
-		{"label": _("Pending Material Qty"), "fieldname": "pending_material_qty", "fieldtype": "Float", "width": 120},
+		{"label": _("Index"), "fieldname": "index", "fieldtype": "Link", "options": "Price Index", "width": 150},
+		{"label": _("Pending Index Qty"), "fieldname": "pending_index_qty", "fieldtype": "Float", "width": 110},
 		{"label": _("UOM"), "fieldname": "uom", "fieldtype": "Data", "width": 60},
-		{"label": _("Basis Date"), "fieldname": "basis_date", "fieldtype": "Date", "width": 100},
-		{"label": _("Basis Rate"), "fieldname": "basis_rate", "fieldtype": "Currency", "options": "INR", "width": 100},
-		{"label": _("Current Rate"), "fieldname": "current_rate", "fieldtype": "Currency", "options": "INR", "width": 100},
-		{"label": _("Value at Basis"), "fieldname": "value_at_basis", "fieldtype": "Currency", "options": "INR", "width": 120},
-		{"label": _("Value at Current"), "fieldname": "value_at_current", "fieldtype": "Currency", "options": "INR", "width": 120},
-		{"label": _("Margin Impact (firm price)"), "fieldname": "margin_impact", "fieldtype": "Currency", "options": "INR", "width": 140},
+		{"label": _("Basis / Base Value"), "fieldname": "basis", "fieldtype": "Float", "width": 110},
+		{"label": _("Current Value"), "fieldname": "current", "fieldtype": "Float", "width": 100},
+		{"label": _("Cost Change"), "fieldname": "cost_change", "fieldtype": "Currency", "options": "INR", "width": 120},
 		{"label": _("PV Recoverable"), "fieldname": "pv_recoverable", "fieldtype": "Currency", "options": "INR", "width": 120},
+		{"label": _("Net Margin Impact"), "fieldname": "net_margin_impact", "fieldtype": "Currency", "options": "INR", "width": 130},
 	]

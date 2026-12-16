@@ -20,7 +20,8 @@
   "metal_section",
   "min_conversion_margin_pct",
   "metal_column",
-  "metal_rate_validity_days"
+  "metal_rate_validity_days",
+  "default_pv_formula"
  ],
  "fields": [
   {
@@ -122,12 +123,19 @@
    "fieldtype": "Int",
    "label": "Default Index Rate Validity (Days)",
    "default": "7",
-   "description": "Used for materials that have no validity of their own in Price Index Material"
+   "description": "Used for materials that have no validity of their own in Price Index"
+  },
+  {
+   "fieldname": "default_pv_formula",
+   "fieldtype": "Link",
+   "label": "Default PV Formula",
+   "options": "PV Formula",
+   "description": "Used on a price-variation quotation when the customer has no PV formula of its own"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 20:00:00.000000",
+ "modified": "2026-12-16 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
  "name": "Entraco CRM Settings",

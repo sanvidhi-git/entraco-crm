@@ -13,7 +13,7 @@ class PriceIndexRate(Document):
 	def validate(self):
 		if flt(self.rate) <= 0:
 			frappe.throw(_("Rate must be greater than zero"))
-		if not frappe.db.get_value("Price Index Material", self.material, "enabled"):
+		if not frappe.db.get_value("Price Index", self.material, "enabled"):
 			frappe.throw(_("Material {0} is disabled").format(self.material))
 		dupe = frappe.db.get_value("Price Index Rate", {"material": self.material, "rate_date": self.rate_date,
 			"source": self.source, "name": ("!=", self.name or "")})

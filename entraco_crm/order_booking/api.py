@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, getdate, nowdate
 
-from entraco_crm.entraco_crm.index_pricing import copy_basis_to_order
+from entraco_crm.entraco_crm.index_pricing import PV_FIELDS, copy_basis_to_order
 from entraco_crm.utils.settings import crm_settings
 
 
@@ -40,6 +40,9 @@ def make_order_acknowledgement(enquiry, po_no=None, po_date=None, delivery_date=
 		"metal_rate_date": q.get("metal_rate_date"),
 		"material_basis": [{k: b.get(k) for k in ("material", "rate", "rate_date", "source", "index_rate", "total_qty", "value")}
 			for b in q.get("material_basis") or []],
+		**{f: q.get(f) for f in PV_FIELDS},
+		"pv_components": [{k: c.get(k) for k in ("price_index", "weight_pct", "base_date", "base_value", "index_rate")}
+			for c in q.get("pv_components") or []],
 	})
 	oa.flags.ignore_mandatory = not (oa.po_no and oa.delivery_date)
 	oa.insert()
@@ -140,7 +143,7 @@ def sales_order_validate(doc, method=None):
 				doc.order_acknowledgement, doc.job_no = oa[0].name, oa[0].job_no
 	if doc.docstatus == 0 and doc.get("order_acknowledgement") and (doc.is_new() or not doc.get("material_basis")):
 		oa = frappe.get_doc("Order Acknowledgement", doc.order_acknowledgement)
-		if oa.get("material_basis"):
+		if oa.get("material_basis") or oa.get("pv_formula"):
 			doc.price_basis = oa.price_basis or doc.price_basis
 			copy_basis_to_order(doc, oa)
 

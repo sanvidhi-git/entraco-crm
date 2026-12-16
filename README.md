@@ -26,12 +26,22 @@ The forms follow Entraco's ISO 9001 sales formats (master lists L-Sales-01 and L
 Busduct prices move with copper and aluminium, and also with plating metals, steel sheet and insulation. The app
 prices a busduct line from its content of every indexed material (BRD chapter 5):
 
-* **Price Index Material**: the metals and critical materials that are indexed. Installed with 17 that Entraco can
-  edit or extend: conductor metals (Copper, Aluminium); plating and alloying metals (Tin, Silver, Nickel, Zinc,
-  Brass); structural metals (Aluminium Alloy Extrusion, Steel CRCA / GI sheet, HR / MS sections, Stainless Steel);
-  and insulation and polymers (Epoxy Powder Coating, Polyester Film, Aramid Paper, PVC / Heat Shrink Sleeve,
-  FRP / SMC / DMC Insulators). Each material has its UOM, default index (MCX, LME, IEEMA, JPC, supplier quote),
-  its own rate validity (7 days for metals, 30 for steel, 90 for insulation) and whether price variation applies.
+* **Price Index**: every index the app uses, of two types. A *Material Rate* is the price of a metal or material
+  per UOM and prices quotation lines; 17 are installed, which Entraco can edit or add to. They cover conductor
+  metals (Copper, Aluminium), plating and alloying metals (Tin, Silver, Nickel, Zinc, Brass), structural metals
+  (Aluminium Alloy Extrusion, Steel CRCA / GI sheet, HR / MS sections, Stainless Steel) and insulation and polymers
+  (Epoxy Powder Coating, Polyester Film, Aramid Paper, PVC / Heat Shrink Sleeve, FRP / SMC / DMC Insulators). A
+  *Published Index* is a value used only in PV formulas; IEEMA Copper Wire Bars, IEEMA Aluminium EC Ingots, IEEMA CRCA
+  Sheet, WPI All Commodities and CPI-IW All India are installed. Each index has its source (MCX, LME, IEEMA, JPC,
+  WPI, CPI-IW, supplier quote) and its own rate validity.
+* **PV Formula**: how price variation is worked out, mapped per customer (*Customer > PV Formula*, with a default in
+  Settings). *Straight Index*: each covered material's content in the dispatched qty x (index rate on the reference
+  date - basis rate). *IEEMA*: P = P0 / 100 x [F + a (A / A0) + b (B / B0) + ...] - P0 on the dispatched value, with
+  fixed portion F, weights a, b... and base values A0, B0... Each formula has base and reference lags (days), a
+  ceiling and a threshold. Three are installed: Straight Index - All Materials, IEEMA - Copper Busduct and IEEMA -
+  Aluminium Busduct. The IEEMA weights are placeholders until Entraco confirms them. A quotation for a mapped
+  customer is made on the price-variation clause with that formula. Its method, limits and IEEMA base values are
+  frozen on the quotation and carried to the order acknowledgement and the sales order.
 * **Price Index Rate**: the dated rate of a material, with its source and reference. Quotations use the latest
   rate on or before their pricing date.
 * **Index Materials** on the Item: how much of each material is in one stock unit. An enquiry line with a
@@ -47,14 +57,14 @@ prices a busduct line from its content of every indexed material (BRD chapter 5)
   *Index Pricing > Refresh Index Rates* re-prices the draft at today's rates.
 * **Price basis**: Firm or Price Variation Clause. The basis rates go to the order acknowledgement (editable in
   the order review) and are locked on the sales order, together with the material content of each line.
-* **Reports**: *Price Variation Statement* (for each dispatch on a PV-clause order and each material: material
-  qty x (rate on dispatch date - basis rate); positive to invoice, negative to credit) and *Open Order Material
+* **Reports**: *Price Variation Statement* (for each dispatch on a PV-clause order, by its frozen formula: one row
+  per material (straight index) or per index (IEEMA); positive to invoice, negative to credit) and *Open Order Material
   Exposure* (undelivered content of each material on open orders at today's rate: margin impact on firm orders,
   recoverable PV on PV orders). Copper and aluminium rate-trend charts sit on the home workspace.
 
 | Module | Owns |
 |--------|------|
-| Entraco CRM | Busduct Project, Consultant, Market Sector, Sales Office, Price Index Material, Price Index Rate, Entraco CRM Settings; index pricing logic; home workspace, dock |
+| Entraco CRM | Busduct Project, Consultant, Market Sector, Sales Office, Price Index, Price Index Rate, PV Formula, Entraco CRM Settings; index pricing logic; home workspace, dock |
 | Enquiry Management | Busduct Enquiry (+ items, follow-ups), Busduct Data Sheet; 5 registers; quotation and data-sheet prints |
 | Order Booking | Order Acknowledgement (+ items); PO Register, Client List, Price Variation Statement, Open Order Material Exposure; acknowledgement print |
 
@@ -64,7 +74,7 @@ subject, Rev., price basis, pricing date, material basis and material content ta
 conversion totals, floor approval); Quotation Item and Sales Order Item (type / rating, dimensions, index-linked,
 conversion value, indexed material cost, floor rate, indexed material value); Sales Order (enquiry, project, order
 acknowledgement, job no., locked basis and content); Customer
-(busduct party type).
+(busduct party type, PV formula).
 
 Roles: ERPNext **Sales User** (registers and quotes), **Sales Manager** (approves order acknowledgements,
 reopens enquiries, settings) and the new **CRM Design Engineer** (technical clearance and data sheets).
@@ -81,7 +91,7 @@ bench build --app entraco_crm
 ```
 
 Then open **Entraco CRM Settings**: default company, default sales office, the design engineer who receives
-clearance requests, duplicate check mode, minimum conversion margin and default index-rate validity. Review the materials in **Price Index Material**, enter
+clearance requests, duplicate check mode, minimum conversion margin and default index-rate validity. Review the materials in **Price Index**, enter
 today's rates in **Price Index Rate**, and set the Index Materials on busduct items. Starting masters (14 market sectors, sales offices Ahmedabad /
 Kolkata / Thane / Nashik HO, 8 lost-order reasons) are created on install and can be edited.
 
@@ -91,11 +101,12 @@ Kolkata / Thane / Nashik HO, 8 lost-order reasons) are created on install and ca
 bench --site <test-site> execute entraco_crm.tests.scenario_enquiry_to_order.run
 ```
 
-The scenario (35 checks) registers a client project, enquiries from a contractor and an OEM for it, the
+The scenario (37 checks) registers a client project, enquiries from a contractor and an OEM for it, the
 duplicate check, clearance, data sheet, customer creation, index rates, an index-linked quotation on copper, steel,
 epoxy and tin (price, floor block and approval, missing-rate block, per-material stale-rate block and refresh), revision, follow-up reminder, a lost order, order
 acknowledgement with contract review and material basis, the sales-order block, the sales order with the basis
-locked, a dispatch with its price variation per material and open-order exposure, all nine registers, the three print
+locked, a dispatch with its straight-index price variation and open-order exposure, an IEEMA-formula customer (base
+values frozen, PV with ceiling and threshold), all nine registers, the three print
 formats, and the reversal on cancelling the dispatch and order. It creates users and
 transactions: run it on a test site only.
 

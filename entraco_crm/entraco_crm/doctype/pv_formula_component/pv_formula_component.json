@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "price_index",
+  "index_type",
+  "weight_pct"
+ ],
+ "fields": [
+  {
+   "fieldname": "price_index",
+   "fieldtype": "Link",
+   "label": "Index",
+   "options": "Price Index",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 5
+  },
+  {
+   "fieldname": "index_type",
+   "fieldtype": "Data",
+   "label": "Type",
+   "fetch_from": "price_index.index_type",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "weight_pct",
+   "fieldtype": "Percent",
+   "label": "Weight (%)",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "IEEMA only"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "PV Formula Component",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

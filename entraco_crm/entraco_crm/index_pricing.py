@@ -18,11 +18,12 @@ Controls on submit of a quotation:
 
 import frappe
 from frappe import _
-from frappe.utils import cint, date_diff, flt, getdate, nowdate
+from frappe.utils import add_days, cint, date_diff, flt, getdate, nowdate
 
 from entraco_crm.utils.settings import crm_settings
 
 PV_CLAUSE = "Price Variation Clause"
+PV_FIELDS = ("pv_formula", "pv_method", "pv_fixed_pct", "pv_reference_lag_days", "pv_ceiling_pct", "pv_threshold_pct")
 
 
 # ------------------------------------------------------------------ rates
@@ -36,11 +37,11 @@ def get_index_rate(material, date=None, currency="INR"):
 
 @frappe.whitelist()
 def get_current_rates(date=None):
-	return {m: get_index_rate(m, date) for m in frappe.get_all("Price Index Material", filters={"enabled": 1}, pluck="name")}
+	return {m: get_index_rate(m, date) for m in frappe.get_all("Price Index", filters={"enabled": 1}, pluck="name")}
 
 
 def material_validity(material):
-	days = cint(frappe.get_cached_value("Price Index Material", material, "rate_validity_days"))
+	days = cint(frappe.get_cached_value("Price Index", material, "rate_validity_days"))
 	return days or cint(crm_settings().metal_rate_validity_days)
 
 
@@ -54,18 +55,63 @@ def has_metal_lines(doc):
 
 
 def quotation_before_validate(doc, method=None):
-	if doc.docstatus != 0 or not has_metal_lines(doc):
-		if doc.docstatus == 0:
-			doc.set("material_content", [])
-			doc.set("material_basis", [])
+	if doc.docstatus != 0:
 		set_metal_totals(doc)
 		return
-	if not doc.metal_rate_date:
+	if not has_metal_lines(doc):
+		doc.set("material_content", [])
+		doc.set("material_basis", [])
+	if not doc.metal_rate_date and (has_metal_lines(doc) or doc.price_basis == PV_CLAUSE):
 		doc.metal_rate_date = getdate(doc.transaction_date or nowdate())
 		doc.set("material_basis", [])
-	build_content(doc)
-	build_basis(doc)
-	price_lines(doc)
+	if has_metal_lines(doc):
+		build_content(doc)
+		build_basis(doc)
+		price_lines(doc)
+	apply_pv_formula(doc)
+	set_metal_totals(doc)
+
+
+# ------------------------------------------------------------------ PV formula (IEEMA / straight index)
+def customer_pv_formula(doc):
+	customer = doc.get("party_name") if doc.doctype == "Quotation" and doc.get("quotation_to") == "Customer" else doc.get("customer")
+	formula = frappe.db.get_value("Customer", customer, "pv_formula") if customer else None
+	return formula or crm_settings().get("default_pv_formula")
+
+
+def apply_pv_formula(doc):
+	"""Freeze the PV formula on a draft: method, limits and, for IEEMA, each index's value on the base date."""
+	if doc.price_basis != PV_CLAUSE:
+		for field in PV_FIELDS:
+			doc.set(field, None)
+		doc.set("pv_components", [])
+		return
+	if not doc.pv_formula:
+		doc.pv_formula = customer_pv_formula(doc)
+	if not doc.pv_formula:
+		frappe.throw(_("Select the PV Formula for the price-variation clause (or set one on the customer)"),
+			title=_("PV Formula Missing"))
+	f = frappe.get_cached_doc("PV Formula", doc.pv_formula)
+	doc.pv_method = f.method
+	doc.pv_fixed_pct = f.fixed_portion_pct if f.method == "IEEMA" else 0
+	doc.pv_reference_lag_days = cint(f.reference_lag_days)
+	doc.pv_ceiling_pct = flt(f.ceiling_pct)
+	doc.pv_threshold_pct = flt(f.threshold_pct)
+	base_date = add_days(doc.metal_rate_date or doc.transaction_date or nowdate(), -cint(f.base_lag_days))
+	doc.set("pv_components", [])
+	missing = []
+	for c in f.components:
+		row = {"price_index": c.price_index, "weight_pct": flt(c.weight_pct)}
+		if f.method == "IEEMA":
+			r = get_index_rate(c.price_index, base_date)
+			if not r:
+				missing.append(c.price_index)
+				continue
+			row.update(base_date=r.rate_date, base_value=r.rate, index_rate=r.name)
+		doc.append("pv_components", row)
+	if missing:
+		frappe.throw(_("PV formula {0}: no value on or before the base date {1} for: {2}. Enter it in Price Index Rate.").format(
+			doc.pv_formula, frappe.format(base_date, "Date"), ", ".join(missing)), title=_("Index Value Missing"))
 
 
 def quotation_validate(doc, method=None):
@@ -99,6 +145,11 @@ def build_content(doc):
 				"or set Index Materials on the item.").format(row.idx, row.item_code), title=_("Material Content Missing"))
 		for t in template:
 			content.append(frappe._dict(line_key=row.line_key, material=t.material, qty_per_unit=t.qty_per_unit))
+	not_rates = {c.material for c in content
+		if frappe.get_cached_value("Price Index", c.material, "index_type") != "Material Rate"}
+	if not_rates:
+		frappe.throw(_("{0} is a published index, not a material rate: it can be used in a PV formula but not in line content").format(
+			", ".join(sorted(not_rates))))
 	doc.set("material_content", [])
 	for c in sorted(content, key=lambda c: keys[c.line_key].idx):
 		line = keys[c.line_key]
@@ -250,24 +301,77 @@ def get_stale_materials(quotation):
 
 # ------------------------------------------------------------------ orders
 def copy_basis_to_order(so, source):
-	"""Lock the basis (from the OA or quotation) and content (from the quotation) on a Sales Order."""
+	"""Lock the basis rates and PV formula (from the OA or quotation) on a Sales Order; content comes from the quotation."""
 	if source.get("material_basis"):
 		so.set("material_basis", [])
 		for b in source.material_basis:
 			so.append("material_basis", {k: b.get(k) for k in ("material", "rate", "rate_date", "source", "index_rate")})
+	for field in PV_FIELDS:
+		so.set(field, source.get(field))
+	so.set("pv_components", [])
+	for c in source.get("pv_components") or []:
+		so.append("pv_components", {k: c.get(k) for k in ("price_index", "weight_pct", "base_date", "base_value", "index_rate")})
 	set_metal_totals(so)
 
 
-def order_basis(sales_order):
-	"""{material: basis rate} and {so_detail: [(material, qty_per_unit, pv_applicable)]} for a Sales Order."""
-	basis = {b.material: flt(b.rate) for b in frappe.get_all("Indexed Material Basis",
+def order_pv_context(sales_order):
+	"""Everything price variation needs from a Sales Order, loaded once per order."""
+	so = frappe.db.get_value("Sales Order", sales_order, ["name", "price_basis", "metal_rate_date", *PV_FIELDS], as_dict=True)
+	so.basis = {b.material: flt(b.rate) for b in frappe.get_all("Indexed Material Basis",
 		filters={"parent": sales_order, "parenttype": "Sales Order"}, fields=["material", "rate"])}
-	content = frappe.db.sql("""select soi.name as so_detail, c.material, c.qty_per_unit, m.pv_applicable
+	so.components = frappe.get_all("PV Component Basis", filters={"parent": sales_order, "parenttype": "Sales Order"},
+		fields=["price_index", "weight_pct", "base_date", "base_value"], order_by="idx")
+	content = frappe.db.sql("""select soi.name as so_detail, c.material, c.qty_per_unit, m.pv_applicable, m.uom
 		from `tabSales Order Item` soi
 		join `tabIndexed Material Content` c on c.parent = soi.parent and c.parenttype = 'Sales Order' and c.line_key = soi.line_key
-		left join `tabPrice Index Material` m on m.name = c.material
+		left join `tabPrice Index` m on m.name = c.material
 		where soi.parent = %s and soi.metal_linked = 1 order by soi.idx, c.idx""", sales_order, as_dict=True)
-	lines = {}
+	so.lines = {}
 	for c in content:
-		lines.setdefault(c.so_detail, []).append(c)
-	return basis, lines
+		so.lines.setdefault(c.so_detail, []).append(c)
+	so.rates = {}
+	return so
+
+
+def _rate(ctx, index, date):
+	key = (index, str(date))
+	if key not in ctx.rates:
+		r = get_index_rate(index, date)
+		ctx.rates[key] = flt(r.rate) if r else 0
+	return ctx.rates[key]
+
+
+def compute_pv(ctx, so_detail, qty, value, dispatch_date):
+	"""PV rows for `qty` (worth `value`) of one order line dispatched on `dispatch_date`, by the order's frozen formula.
+
+	Returns [{index, method, index_qty, weight_pct, basis, current, reference_date, pv}] after threshold and ceiling.
+	A firm-price order, or a row with no index value on the reference date, gives no PV."""
+	if ctx.price_basis != PV_CLAUSE:
+		return []
+	ref_date = add_days(dispatch_date, -cint(ctx.pv_reference_lag_days))
+	rows = []
+	if ctx.pv_method == "IEEMA":
+		for c in ctx.components:
+			current = _rate(ctx, c.price_index, ref_date)
+			pv = flt(value) * flt(c.weight_pct) / 100 * (current / flt(c.base_value) - 1) if current and flt(c.base_value) else 0
+			rows.append(frappe._dict(index=c.price_index, method="IEEMA", index_qty=0, weight_pct=flt(c.weight_pct),
+				basis=flt(c.base_value), current=current, reference_date=ref_date, pv=pv))
+	else:
+		covered = {c.price_index for c in ctx.components}
+		for c in ctx.lines.get(so_detail, []):
+			if (covered and c.material not in covered) or (not covered and not c.pv_applicable):
+				continue
+			current = _rate(ctx, c.material, ref_date)
+			basis = flt(ctx.basis.get(c.material))
+			mqty = flt(qty) * flt(c.qty_per_unit)
+			rows.append(frappe._dict(index=c.material, method="Straight Index", index_qty=mqty, uom=c.uom, weight_pct=0,
+				basis=basis, current=current, reference_date=ref_date, pv=(current - basis) * mqty if current else 0))
+	total = sum(r.pv for r in rows)
+	if flt(ctx.pv_threshold_pct) and abs(total) < flt(value) * flt(ctx.pv_threshold_pct) / 100:
+		for r in rows:
+			r.pv, r.note = 0, _("below threshold")
+	elif flt(ctx.pv_ceiling_pct) and abs(total) > flt(value) * flt(ctx.pv_ceiling_pct) / 100:
+		factor = flt(value) * flt(ctx.pv_ceiling_pct) / 100 / abs(total)
+		for r in rows:
+			r.pv, r.note = r.pv * factor, _("capped at ceiling")
+	return rows

@@ -13,7 +13,7 @@
    "fieldname": "material",
    "fieldtype": "Link",
    "label": "Material",
-   "options": "Price Index Material",
+   "options": "Price Index",
    "reqd": 1,
    "in_list_view": 1,
    "columns": 4
@@ -40,7 +40,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 20:00:00.000000",
+ "modified": "2026-12-16 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
  "name": "Item Index Material",
