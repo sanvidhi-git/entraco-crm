@@ -104,12 +104,12 @@
   {
    "fieldname": "metal_section",
    "fieldtype": "Section Break",
-   "label": "Metal-linked Pricing"
+   "label": "Index-linked Pricing"
   },
   {
    "fieldname": "min_conversion_margin_pct",
    "fieldtype": "Percent",
-   "label": "Minimum Conversion Margin on Metal Cost (%)",
+   "label": "Minimum Conversion Margin on Indexed Material Cost (%)",
    "default": "15",
    "description": "Floor rate = metal kg x metal rate x (1 + this %). A quotation line below the floor needs a Sales Manager's approval."
   },
@@ -120,14 +120,14 @@
   {
    "fieldname": "metal_rate_validity_days",
    "fieldtype": "Int",
-   "label": "Metal Rate Validity (Days)",
+   "label": "Default Index Rate Validity (Days)",
    "default": "7",
-   "description": "A quotation priced on metal rates older than this cannot be submitted without re-pricing. 0 = no check."
+   "description": "Used for materials that have no validity of their own in Price Index Material"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 18:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
  "name": "Entraco CRM Settings",

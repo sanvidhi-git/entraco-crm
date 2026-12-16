@@ -1,6 +1,7 @@
 """End-to-end scenario: one client project, enquiries from two contractors and an OEM, technical clearance,
-data sheet, metal-linked quotation (dated copper rate + conversion value, floor price and stale-rate controls)
-with a revision, follow-ups, a lost order, order acknowledgement with contract review and the copper basis,
+data sheet, index-linked quotation (copper, steel, epoxy and tin content x dated index rates + conversion value,
+floor price and per-material stale-rate controls) with a revision, follow-ups, a lost order, order acknowledgement
+with contract review and the material basis rates,
 sales order, a dispatch with its price variation, all registers, and the reversal of an order.
 
 Run on a TEST site only (it creates users, customers, quotations and sales orders):
@@ -201,44 +202,72 @@ def run():
 
 	X.customer = check("3.2 customer, contact and address created from the enquirer", customer, SALES_USER)
 
-	def metal_rates():
-		for metal, rate, days, source in (("Copper", 850, -10, "MCX"), ("Copper", 900, 0, "MCX"), ("Aluminium", 250, 0, "MCX")):
-			if not frappe.db.exists("Metal Rate", {"metal": metal, "rate_date": add_days(nowdate(), days), "source": source}):
-				frappe.get_doc({"doctype": "Metal Rate", "metal": metal, "rate_date": add_days(nowdate(), days), "rate": rate,
-					"source": source}).insert()
+	# line 1 content per metre: 38 kg copper (from the enquiry), and from the item: 12 kg CRCA steel, 0.5 kg epoxy, 0.05 kg tin
+	CONTENT = {"Copper": 38, "Steel - CRCA Sheet": 12, "Epoxy Powder Coating": 0.5, "Tin": 0.05}
+	TODAY = {"Copper": 900, "Steel - CRCA Sheet": 80, "Epoxy Powder Coating": 400, "Tin": 3000}
+	OLD = {"Copper": 850, "Steel - CRCA Sheet": 80, "Epoxy Powder Coating": 400, "Tin": 2900}
+
+	def cost(rates):
+		return sum(CONTENT[m] * rates[m] for m in CONTENT)
+
+	def index_rates():
+		from entraco_crm.entraco_crm.index_pricing import get_index_rate
+
+		ok(frappe.db.count("Price Index Material") >= 15, "metals and critical materials seeded")
+		rows = [(m, OLD[m], -10, "MCX") for m in OLD] + [("Copper", 900, 0, "MCX"), ("Tin", 3000, 0, "MCX"), ("Aluminium", 250, 0, "MCX")]
+		for material, rate, days, source in rows:
+			key = {"material": material, "rate_date": add_days(nowdate(), days), "source": source}
+			if frappe.db.exists("Price Index Rate", key):
+				frappe.db.set_value("Price Index Rate", key, "rate", rate)
 			else:
-				frappe.db.set_value("Metal Rate", {"metal": metal, "rate_date": add_days(nowdate(), days), "source": source}, "rate", rate)
-		frappe.db.delete("Metal Rate", {"rate_date": nowdate(), "source": "LME"})
-		from entraco_crm.entraco_crm.metal_pricing import get_metal_rate
+				frappe.get_doc({"doctype": "Price Index Rate", **key, "rate": rate}).insert()
+		frappe.db.delete("Price Index Rate", {"rate_date": nowdate(), "source": ("in", ("LME", "JPC (Steel)"))})
+		ok(flt(get_index_rate("Copper").rate) == 900, "latest copper rate")
+		ok(flt(get_index_rate("Copper", add_days(nowdate(), -5)).rate) == 850, "copper rate as on an earlier date")
+		ok(flt(get_index_rate("Steel - CRCA Sheet").rate) == 80, "steel rate carried from 10 days ago")
+		return "Cu 850 / Tin 2900 (10 days ago), Cu 900 / Tin 3000 / Al 250 (today), CRCA 80 and epoxy 400 (10 days ago)"
 
-		ok(flt(get_metal_rate("Copper").rate) == 900, "latest copper rate")
-		ok(flt(get_metal_rate("Copper", add_days(nowdate(), -5)).rate) == 850, "copper rate as on an earlier date")
-		return "Cu 850 (10 days ago), Cu 900 and Al 250 (today)"
+	check("3.3a price index master: dated rates of metals and critical materials", index_rates, SALES_MANAGER)
 
-	check("3.3a metal rate master: dated copper / aluminium rates", metal_rates, SALES_MANAGER)
+	def item_materials():
+		from entraco_crm.enquiry_management.api import default_busduct_item
 
-	def metal_pricing():
+		item = frappe.get_doc("Item", default_busduct_item())
+		item.set("index_materials", [])
+		for material, qty in (("Copper", 40), ("Steel - CRCA Sheet", 12), ("Epoxy Powder Coating", 0.5), ("Tin", 0.05)):
+			item.append("index_materials", {"material": material, "qty_per_unit": qty})
+		item.save(ignore_permissions=True)
+		return ", ".join(f"{r.material} {r.qty_per_unit}" for r in item.index_materials)
+
+	check("3.3a2 item carries its index materials per metre", item_materials)
+
+	def index_pricing():
 		q = frappe.get_doc("Quotation", make_quotation(X.e1))
 		line = q.items[0]
-		ok(line.metal_linked and line.metal == "Copper" and flt(line.metal_kg_per_unit) == 38, "metal line from enquiry")
-		ok(flt(line.metal_rate) == 900 and flt(line.rate) == 38 * 900 + 18000, f"rate {line.rate}")
-		ok(flt(line.floor_rate) == round(38 * 900 * 1.15, 2), f"floor {line.floor_rate}")
-		ok(flt(q.total_copper_kg) == 38 * 120 and flt(q.total_metal_value) == 38 * 900 * 120, "metal totals")
+		content = {c.material: flt(c.qty_per_unit) for c in q.material_content if c.line_key == line.line_key}
+		ok(line.metal_linked and content == CONTENT, f"content from enquiry (Cu 38) and item: {content}")
+		basis = {b.material: flt(b.rate) for b in q.material_basis}
+		ok(basis == TODAY, f"basis {basis}")
+		ok(flt(line.metal_cost_per_unit) == cost(TODAY) and flt(line.rate) == cost(TODAY) + 18000, f"rate {line.rate}")
+		ok(flt(line.floor_rate) == round(cost(TODAY) * 1.15, 2), f"floor {line.floor_rate}")
+		steel = next(b for b in q.material_basis if b.material == "Steel - CRCA Sheet")
+		ok(flt(steel.total_qty) == 12 * 120 and flt(q.total_metal_value) == cost(TODAY) * 120, "material totals")
 		ok(not q.items[1].metal_linked and flt(q.items[1].rate) == 38000, "plain line keeps its rate")
 		ok(not q.below_floor, "not below floor")
-		# floor control: a 30% discount takes the line below metal cost + 15%
+		# floor control: a 30% discount takes the line below material cost + 15%
 		line.discount_percentage = 30
 		q.save()
 		ok(q.below_floor and q.below_floor_rows == "1", "below floor flagged")
 		X.floor_q = q.name
-		return f"line 1: 38 kg x 900 + 18,000 = {38 * 900 + 18000}; floor {line.floor_rate}; at 30% off: below floor"
+		return (f"line 1: Cu 38x900 + CRCA 12x80 + epoxy 0.5x400 + tin 0.05x3000 = {cost(TODAY):,.0f} + 18,000 conversion "
+			f"= {cost(TODAY) + 18000:,.0f}; floor {line.floor_rate}; at 30% off: below floor")
 
-	check("3.3b quotation line priced from metal: kg x dated rate + conversion; floor flagged", metal_pricing, SALES_USER)
+	check("3.3b quotation line priced from all its materials x dated index rates + conversion; floor flagged", index_pricing, SALES_USER)
 	expect_error("3.3c sales user cannot submit below the floor price",
 		lambda: frappe.get_doc("Quotation", X.floor_q).submit(), "floor", SALES_USER)
 
 	def approve_floor():
-		from entraco_crm.entraco_crm.metal_pricing import approve_below_floor
+		from entraco_crm.entraco_crm.index_pricing import approve_below_floor
 
 		approve_below_floor(X.floor_q, "Strategic account, matched L1")
 		q = frappe.get_doc("Quotation", X.floor_q)
@@ -254,25 +283,51 @@ def run():
 	def stale():
 		q = frappe.get_doc("Quotation", make_quotation(X.e1))
 		q.metal_rate_date = add_days(nowdate(), -10)
-		q.copper_rate = 0
+		q.set("material_basis", [])
+		# a material added by hand on line 1 (by line no.)
+		q.append("material_content", {"line_no": 1, "material": "Aluminium", "qty_per_unit": 1})
 		q.save()
-		ok(flt(q.copper_rate) == 850 and flt(q.items[0].rate) == 38 * 850 + 18000, "priced at the old rate")
-		X.stale_q = q.name
-		return q.name
 
-	check("3.3e quotation priced on a 10-day-old copper rate", stale, SALES_USER)
-	expect_error("3.3f stale metal rate blocks submit", lambda: frappe.get_doc("Quotation", X.stale_q).submit(), "older than", SALES_USER)
+	expect_error("3.3e a material with no index rate on the pricing date cannot be priced", stale, "Aluminium", SALES_USER)
+
+	def stale_ok():
+		q = frappe.get_doc("Quotation", make_quotation(X.e1))
+		q.metal_rate_date = add_days(nowdate(), -10)
+		q.set("material_basis", [])
+		q.save()
+		ok(flt(q.items[0].rate) == cost(OLD) + 18000, f"priced at the old rates: {q.items[0].rate}")
+		X.stale_q = q.name
+		return f"{q.name}: {cost(OLD) + 18000:,.0f}"
+
+	check("3.3e2 quotation priced on 10-day-old index rates", stale_ok, SALES_USER)
+
+	def stale_blocked():
+		frappe.get_doc("Quotation", X.stale_q).submit()
+
+	expect_error("3.3f copper and tin rates past their 7-day validity block submit (steel and epoxy have 30 / 90 days)",
+		stale_blocked, "Copper", SALES_USER)
+
+	def stale_message():
+		from entraco_crm.entraco_crm.index_pricing import get_stale_materials
+
+		stale = get_stale_materials(X.stale_q)
+		ok(len(stale) == 2 and stale[0].startswith("Copper") and stale[1].startswith("Tin"), stale)
+		return "; ".join(stale)
+
+	check("3.3f2 only the materials past their own validity are flagged", stale_message, SALES_USER)
 
 	def refresh():
-		from entraco_crm.entraco_crm.metal_pricing import refresh_metal_rates
+		from entraco_crm.entraco_crm.index_pricing import refresh_index_rates
 
-		refresh_metal_rates(X.stale_q)
+		refresh_index_rates(X.stale_q)
 		q = frappe.get_doc("Quotation", X.stale_q)
-		ok(str(q.metal_rate_date) == nowdate() and flt(q.items[0].rate) == 38 * 900 + 18000, "re-priced at today's rate")
+		ok(str(q.metal_rate_date) == nowdate() and flt(q.items[0].rate) == cost(TODAY) + 18000, "re-priced at today's rates")
+		steel = next(b for b in q.material_basis if b.material == "Steel - CRCA Sheet")
+		ok(str(steel.rate_date) == add_days(nowdate(), -10), "steel keeps its latest (10-day-old) index rate")
 		frappe.delete_doc("Quotation", q.name)
-		return "re-priced at 900"
+		return "re-priced at today's rates"
 
-	check("3.3g Refresh Metal Rates re-prices the draft at today's rate", refresh, SALES_USER)
+	check("3.3g Refresh Index Rates re-prices the draft at today's rates", refresh, SALES_USER)
 
 	def quotation():
 		name = make_quotation(X.e1)
@@ -280,7 +335,7 @@ def run():
 		ok(q.busduct_enquiry == X.e1 and q.busduct_project == X.project, "links on quotation")
 		ok(len(q.items) == 2 and q.items[0].item_code == "BUSDUCT-ETO", [i.item_code for i in q.items])
 		ok("4000 A" in q.items[0].description, q.items[0].description)
-		q.price_basis = "Price Variation (metal) Clause"
+		q.price_basis = "Price Variation Clause"
 		q.save()
 		q.submit()
 		e = frappe.get_doc("Busduct Enquiry", X.e1)
@@ -343,7 +398,8 @@ def run():
 		name = make_order_acknowledgement(X.e1, f"PO/{TAG}/01", nowdate(), add_days(nowdate(), 60))
 		d = frappe.get_doc("Order Acknowledgement", name)
 		ok(d.quotation == X.q2 and d.customer == X.customer and len(d.items) == 2, "prefilled from quotation")
-		ok(d.price_basis == "Price Variation (metal) Clause" and flt(d.copper_basis_rate) == 900, "copper basis carried")
+		basis = {b.material: flt(b.rate) for b in d.material_basis}
+		ok(d.price_basis == "Price Variation Clause" and basis == TODAY, f"basis carried {basis}")
 		ok(d.job_no == name, d.job_no)
 		X.oa = name
 		return f"{name} job {d.job_no}"
@@ -388,8 +444,10 @@ def run():
 		ok(e.status == "Order Received" and e.sales_order == name and flt(e.order_value) == flt(so.base_net_total), e.status)
 		ok(frappe.db.get_value("Order Acknowledgement", X.oa, "sales_order") == name, "SO on acknowledgement")
 		ok(frappe.db.get_value("Quotation", X.q2, "status") == "Ordered", "quotation ordered")
-		ok(so.price_basis == "Price Variation (metal) Clause" and flt(so.copper_rate) == 900, "copper basis locked on the order")
-		ok(so.items[0].metal_linked and flt(so.items[0].metal_kg_per_unit) == 38, "metal content on order lines")
+		basis = {b.material: flt(b.rate) for b in so.material_basis}
+		ok(so.price_basis == "Price Variation Clause" and basis == TODAY, f"basis locked on the order {basis}")
+		content = {c.material: flt(c.qty_per_unit) for c in so.material_content if c.line_key == so.items[0].line_key}
+		ok(so.items[0].metal_linked and content == CONTENT, f"material content on order lines {content}")
 		X.so = name
 		return f"{name} {so.base_net_total}; enquiry {e.status}"
 
@@ -404,17 +462,26 @@ def run():
 		dn.insert()
 		dn.submit()
 		X.dn = dn.name
-		frappe.get_doc({"doctype": "Metal Rate", "metal": "Copper", "rate_date": nowdate(), "rate": 960, "source": "LME"}).insert()
+		frappe.get_doc({"doctype": "Price Index Rate", "material": "Copper", "rate_date": nowdate(), "rate": 960, "source": "LME"}).insert()
+		frappe.get_doc({"doctype": "Price Index Rate", "material": "Steel - CRCA Sheet", "rate_date": nowdate(), "rate": 86,
+			"source": "JPC (Steel)"}).insert()
 		from entraco_crm.order_booking.report.price_variation_statement.price_variation_statement import execute as pv
-		from entraco_crm.order_booking.report.open_order_metal_exposure.open_order_metal_exposure import execute as exposure
+		from entraco_crm.order_booking.report.open_order_material_exposure.open_order_material_exposure import execute as exposure
 
-		rows = [r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]]
-		ok(len(rows) == 1 and flt(rows[0]["metal_kg"]) == 1900 and flt(rows[0]["pv_amount"]) == 1900 * 60, rows)
-		ex = [r for r in exposure(frappe._dict(customer=X.customer))[1] if r["sales_order"] == X.so]
-		ok(ex and flt(ex[0]["pending_kg"]) == 70 * 38 and flt(ex[0]["pv_recoverable"]) == 70 * 38 * 60, ex)
-		return f"50 m dispatched = 1,900 kg Cu; basis 900, rate now 960: PV {1900 * 60:,}; open 2,660 kg recoverable {2660 * 60:,}"
+		rows = {r["material"]: r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]}
+		ok(set(rows) == set(CONTENT), f"one PV row per material: {list(rows)}")
+		ok(flt(rows["Copper"]["material_qty"]) == 1900 and flt(rows["Copper"]["pv_amount"]) == 1900 * 60, rows["Copper"])
+		ok(flt(rows["Steel - CRCA Sheet"]["material_qty"]) == 600 and flt(rows["Steel - CRCA Sheet"]["pv_amount"]) == 600 * 6,
+			rows["Steel - CRCA Sheet"])
+		ok(flt(rows["Tin"]["pv_amount"]) == 0 and flt(rows["Epoxy Powder Coating"]["pv_amount"]) == 0, "unchanged rates: no PV")
+		total = sum(flt(r["pv_amount"]) for r in rows.values())
+		ex = {r["material"]: r for r in exposure(frappe._dict(customer=X.customer))[1] if r["sales_order"] == X.so}
+		ok(flt(ex["Copper"]["pending_material_qty"]) == 70 * 38 and flt(ex["Copper"]["pv_recoverable"]) == 70 * 38 * 60, ex.get("Copper"))
+		ok(flt(ex["Steel - CRCA Sheet"]["pv_recoverable"]) == 70 * 12 * 6, ex.get("Steel - CRCA Sheet"))
+		return (f"50 m dispatched: Cu 1,900 kg x (960-900) = {1900 * 60:,} + CRCA 600 kg x (86-80) = {600 * 6:,}; PV {total:,.0f}. "
+			f"Open 70 m recoverable: Cu {70 * 38 * 60:,} + CRCA {70 * 12 * 6:,}")
 
-	check("6.7 dispatch on a PV-clause order: price variation and open-order exposure at the new copper rate",
+	check("6.7 dispatch on a PV-clause order: price variation per material and open-order exposure at new copper and steel rates",
 		dispatch_pv, SALES_MANAGER)
 
 	# ---------------------------------------------------------------- 7. registers
@@ -430,7 +497,7 @@ def run():
 			("order_booking", "po_register", {}, X.so),
 			("order_booking", "client_list", {}, X.customer),
 			("order_booking", "price_variation_statement", {}, X.so),
-			("order_booking", "open_order_metal_exposure", {}, X.so),
+			("order_booking", "open_order_material_exposure", {}, X.so),
 		):
 			mod = frappe.get_module(f"entraco_crm.{module}.report.{report}.{report}")
 			res = mod.execute(frappe._dict({**f, **extra}))
@@ -443,7 +510,7 @@ def run():
 
 	def prints():
 		out = []
-		for doctype, name, fmt, expect in (("Quotation", X.q2, "Busduct Quotation", "Metal Basis"),
+		for doctype, name, fmt, expect in (("Quotation", X.q2, "Busduct Quotation", "Price Index Basis"),
 				("Busduct Data Sheet", frappe.db.get_value("Busduct Enquiry", X.e1, "data_sheet"), "Busduct Data Sheet", "F-Sales-03"),
 				("Order Acknowledgement", X.oa, "Order Acknowledgement", "F-Sales-06")):
 			html = frappe.get_print(doctype, name, print_format=fmt)

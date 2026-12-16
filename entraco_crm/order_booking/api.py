@@ -2,8 +2,9 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, getdate, nowdate
+from frappe.utils import cint, getdate, nowdate
 
+from entraco_crm.entraco_crm.index_pricing import copy_basis_to_order
 from entraco_crm.utils.settings import crm_settings
 
 
@@ -36,9 +37,9 @@ def make_order_acknowledgement(enquiry, po_no=None, po_date=None, delivery_date=
 		"drawing_phone": enq.mobile_no,
 		"payment_terms": q.payment_terms_template or None,
 		"price_basis": q.get("price_basis") or "Firm",
-		"copper_basis_rate": q.get("copper_rate") or None,
-		"aluminium_basis_rate": q.get("aluminium_rate") or None,
 		"metal_rate_date": q.get("metal_rate_date"),
+		"material_basis": [{k: b.get(k) for k in ("material", "rate", "rate_date", "source", "index_rate", "total_qty", "value")}
+			for b in q.get("material_basis") or []],
 	})
 	oa.flags.ignore_mandatory = not (oa.po_no and oa.delivery_date)
 	oa.insert()
@@ -71,13 +72,10 @@ def make_sales_order(order_acknowledgement):
 		"order_acknowledgement": oa.name,
 		"job_no": oa.job_no,
 	})
-	# the metal basis agreed in the order review is locked on the order (BRD SAL-09)
+	# the basis agreed in the order review is locked on the order (BRD SAL-09)
 	if oa.price_basis:
 		so.price_basis = oa.price_basis
-	if flt(oa.copper_basis_rate):
-		so.copper_rate = oa.copper_basis_rate
-	if flt(oa.aluminium_basis_rate):
-		so.aluminium_rate = oa.aluminium_basis_rate
+	copy_basis_to_order(so, oa)
 	for row in so.items:
 		row.delivery_date = delivery
 	so.insert()
@@ -140,6 +138,11 @@ def sales_order_validate(doc, method=None):
 				order_by="creation desc", limit=1)
 			if oa:
 				doc.order_acknowledgement, doc.job_no = oa[0].name, oa[0].job_no
+	if doc.docstatus == 0 and doc.get("order_acknowledgement") and (doc.is_new() or not doc.get("material_basis")):
+		oa = frappe.get_doc("Order Acknowledgement", doc.order_acknowledgement)
+		if oa.get("material_basis"):
+			doc.price_basis = oa.price_basis or doc.price_basis
+			copy_basis_to_order(doc, oa)
 
 
 def sales_order_before_submit(doc, method=None):

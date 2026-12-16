@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "material_name",
+  "material_group",
+  "uom",
+  "column_1",
+  "default_source",
+  "rate_validity_days",
+  "pv_applicable",
+  "enabled",
+  "section_2",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "material_name",
+   "fieldtype": "Data",
+   "label": "Material",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "material_group",
+   "fieldtype": "Select",
+   "label": "Group",
+   "options": "Conductor Metal\nPlating / Alloying Metal\nStructural Metal\nInsulation and Polymer\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "Rate per UOM",
+   "options": "UOM",
+   "default": "Kg",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_source",
+   "fieldtype": "Select",
+   "label": "Default Index / Source",
+   "options": "MCX\nLME\nIEEMA\nJPC (Steel)\nSupplier Quote\nInternal\nOther",
+   "default": "Supplier Quote"
+  },
+  {
+   "fieldname": "rate_validity_days",
+   "fieldtype": "Int",
+   "label": "Rate Validity (days)",
+   "description": "A quotation priced on an older rate cannot be submitted. 0 = use the validity in Entraco CRM Settings."
+  },
+  {
+   "fieldname": "pv_applicable",
+   "fieldtype": "Check",
+   "label": "Price Variation Applies",
+   "default": "1",
+   "description": "Included in the price variation statement of orders on a price-variation clause"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description / Grade"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "Price Index Material",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "material_group",
+ "sort_order": "ASC",
+ "states": [],
+ "autoname": "field:material_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "allow_import": 1,
+ "allow_rename": 1,
+ "search_fields": "material_group"
+}

@@ -179,13 +179,17 @@ def make_quotation(enquiry):
 			"busduct_rating": f"{row.rating_amp} A" if row.rating_amp else None,
 		}
 		kg = flt(row.metal_kg_per_unit)
-		if not kg and row.item_code and row.conductor:
-			kg = flt(frappe.db.get_value("Item", row.item_code,
-				"copper_kg_per_unit" if row.conductor == "Copper" else "aluminium_kg_per_unit"))
-		if kg and row.conductor:
-			# metal-linked line: priced from the dated metal rate + conversion value (BRD SAL-03)
-			line.update(metal_linked=1, metal=row.conductor, metal_kg_per_unit=kg,
-				conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0)
+		template = frappe.get_all("Item Index Material", filters={"parent": item_code, "parenttype": "Item"},
+			fields=["material", "qty_per_unit"], order_by="idx")
+		if row.conductor and (kg or template):
+			# index-linked line: priced from the dated index rates of its materials + conversion value (BRD SAL-03);
+			# the enquiry's conductor kg overrides the item's conductor content
+			key = frappe.generate_hash(length=10)
+			content = [(row.conductor, kg)] if kg and row.conductor else []
+			content += [(t.material, t.qty_per_unit) for t in template if not (content and t.material == row.conductor)]
+			line.update(metal_linked=1, line_key=key, conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0)
+			for material, qty in content:
+				q.append("material_content", {"line_key": key, "material": material, "qty_per_unit": flt(qty)})
 		q.append("items", line)
 	if not q.items:
 		q.append("items", {"item_code": default_busduct_item(), "qty": 1})

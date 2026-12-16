@@ -1,13 +1,15 @@
 {
  "actions": [],
- "creation": "2026-12-16 12:00:00.000000",
+ "creation": "2026-12-16 20:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
-  "metal",
+  "material",
+  "material_group",
   "rate_date",
   "rate",
+  "uom",
   "column_1",
   "currency",
   "source",
@@ -20,18 +22,26 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
-   "options": "MR-.YY.-.#####",
-   "default": "MR-.YY.-.#####",
+   "options": "PIR-.YY.-.#####",
+   "default": "PIR-.YY.-.#####",
    "hidden": 1,
    "reqd": 1
   },
   {
-   "fieldname": "metal",
-   "fieldtype": "Select",
-   "label": "Metal",
-   "options": "Copper\nAluminium\nTin\nSilver\nNickel\nSteel",
+   "fieldname": "material",
+   "fieldtype": "Link",
+   "label": "Material",
+   "options": "Price Index Material",
    "reqd": 1,
    "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "material_group",
+   "fieldtype": "Data",
+   "label": "Group",
+   "fetch_from": "material.material_group",
+   "read_only": 1,
    "in_standard_filter": 1
   },
   {
@@ -46,10 +56,18 @@
   {
    "fieldname": "rate",
    "fieldtype": "Currency",
-   "label": "Rate per kg",
+   "label": "Rate",
    "options": "currency",
    "reqd": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "per UOM",
+   "options": "UOM",
+   "fetch_from": "material.uom",
+   "read_only": 1
   },
   {
    "fieldname": "column_1",
@@ -66,8 +84,8 @@
   {
    "fieldname": "source",
    "fieldtype": "Select",
-   "label": "Source",
-   "options": "MCX\nLME\nSupplier Quote\nInternal",
+   "label": "Index / Source",
+   "options": "MCX\nLME\nIEEMA\nJPC (Steel)\nSupplier Quote\nInternal\nOther",
    "default": "MCX",
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -76,7 +94,7 @@
    "fieldname": "reference",
    "fieldtype": "Data",
    "label": "Reference",
-   "description": "Bulletin, supplier quote no. or LME settlement reference"
+   "description": "Bulletin / circular no., supplier quote no. or settlement reference"
   },
   {
    "fieldname": "section_2",
@@ -90,10 +108,10 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
- "name": "Metal Rate",
+ "name": "Price Index Rate",
  "owner": "Administrator",
  "permissions": [
   {
@@ -163,7 +181,7 @@
  "states": [],
  "autoname": "naming_series:",
  "naming_rule": "By \"Naming Series\" field",
- "title_field": "metal",
+ "title_field": "material",
  "track_changes": 1,
  "allow_import": 1
 }

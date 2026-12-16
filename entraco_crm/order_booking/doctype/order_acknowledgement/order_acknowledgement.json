@@ -51,11 +51,11 @@
   "delivery_review",
   "column_14",
   "price_basis",
-  "copper_basis_rate",
-  "aluminium_basis_rate",
   "metal_rate_date",
   "payment_terms",
   "review_remarks",
+  "basis_section",
+  "material_basis",
   "section_15",
   "prepared_by",
   "column_16",
@@ -334,29 +334,14 @@
    "fieldname": "price_basis",
    "fieldtype": "Select",
    "label": "Price Basis",
-   "options": "Firm\nPrice Variation (metal) Clause"
-  },
-  {
-   "fieldname": "copper_basis_rate",
-   "fieldtype": "Currency",
-   "label": "Copper Basis Rate (per kg)",
-   "options": "INR",
-   "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'",
-   "read_only": 0
-  },
-  {
-   "fieldname": "aluminium_basis_rate",
-   "fieldtype": "Currency",
-   "label": "Aluminium Basis Rate (per kg)",
-   "options": "INR",
-   "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'"
+   "options": "Firm\nPrice Variation Clause"
   },
   {
    "fieldname": "metal_rate_date",
    "fieldtype": "Date",
-   "label": "Metal Basis Date",
+   "label": "Index Pricing Date",
    "read_only": 1,
-   "depends_on": "eval:doc.price_basis=='Price Variation (metal) Clause'"
+   "depends_on": "eval:doc.price_basis=='Price Variation Clause'"
   },
   {
    "fieldname": "payment_terms",
@@ -367,6 +352,19 @@
    "fieldname": "review_remarks",
    "fieldtype": "Small Text",
    "label": "Review Remarks / Deviations"
+  },
+  {
+   "fieldname": "basis_section",
+   "fieldtype": "Section Break",
+   "label": "Material Basis Rates",
+   "depends_on": "eval:(doc.material_basis || []).length || doc.price_basis=='Price Variation Clause'"
+  },
+  {
+   "fieldname": "material_basis",
+   "fieldtype": "Table",
+   "label": "Material Basis Rates",
+   "options": "Indexed Material Basis",
+   "description": "Basis rates agreed with the customer; they are locked on the sales order and price variation is worked out against them."
   },
   {
    "fieldname": "section_15",
@@ -427,7 +425,7 @@
    "link_fieldname": "order_acknowledgement"
   }
  ],
- "modified": "2026-12-16 18:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Booking",
  "name": "Order Acknowledgement",

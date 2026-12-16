@@ -63,21 +63,32 @@ v16 has two desk navigations. This app ships for both:
 * **Desktop Icons** (the retiring grid): `desktop_icon/` (app icon + two child icons) with solid / subtle SVGs
   in `public/icons/desktop_icons/`, and the old-format `workspace_sidebar/` files that earlier v16 releases read.
 
-## 7. Metal-linked pricing
+## 7. Index-linked pricing (metals and critical materials)
 
-* Pricing runs in the Quotation's `before_validate` hook: a metal-linked line gets `price_list_rate = kg x rate +
-  conversion` and `rate = 0`, so ERPNext's own calculation applies any discount on it and works out the totals.
-  `validate` then adds the metal totals and flags lines whose final rate is below the floor.
-* The quotation keeps its `metal_rate_date` and the copper / aluminium rates once fetched: saving an old draft does
-  not silently re-price it. Re-pricing is deliberate (*Refresh Metal Rates*), and submit is blocked once the rates
-  are older than the validity.
-* Floor approval records the net total it was given for; a later, lower net total clears it.
-* The basis is carried by field name: Quotation and Sales Order share the metal fieldnames, so ERPNext's
-  quotation-to-order mapping copies them; the order acknowledgement can adjust the basis in the contract review
-  and the sales order takes the acknowledgement's values.
+* Any number of materials per line. A Quotation Item cannot hold a child table, so the content sits in a
+  quotation-level table (`material_content`) keyed to its line by a hidden `line_key` on the item row. The key is
+  copied to the Sales Order Item by field name, and so is the table. A content row added by hand names its line by
+  line no.; on save it is given that line's key.
+* `material_basis` holds one rate per material used (rate, date, source, the Price Index Rate record). Rates are
+  fetched once, as on the quotation's pricing date (`metal_rate_date`); saving an old draft does not silently
+  re-price it. Re-pricing is deliberate (*Refresh Index Rates* clears the basis and sets today's date).
+* Each material has its own validity because indices move at different speeds (LME / MCX daily, JPC steel
+  monthly, insulation by supplier price list). Submit is blocked only for the materials whose basis rate is past
+  its validity.
+* Pricing runs in the Quotation's `before_validate` hook: an index-linked line gets `price_list_rate = sum(qty x
+  rate) + conversion` and `rate = 0`, so ERPNext's own calculation applies any discount and works out the totals.
+  `validate` then adds the totals and flags lines whose final rate is below the floor.
+* Floor approval records the net total it was approved at. A later, lower net total clears it.
+* The order acknowledgement can adjust the basis in the contract review. The sales order takes the
+  acknowledgement's basis and the quotation's content, both read-only.
 * Price variation is a statement, not an automatic invoice: the PV clause wording (reference date, threshold,
-  which metals; BRD 5.7) is still open, so accounts raise the PV invoice or credit note from the statement.
-* Purchase-side variance against the Metal Rate (PUR-03) and per-variant metal weights from the BOM (SAL-02,
+  which materials, IEEMA formula or straight index; BRD 5.7) is still open, so accounts raise the PV invoice or
+  credit note from the statement. The *Price Variation Applies* flag on a material keeps it out of PV when the
+  clause does not cover it.
+* Fieldnames keep the `metal_` prefix of the first copper / aluminium-only version (for example `metal_linked`,
+  `metal_rate_date`), with labels that read "index". Fields that version had and this one does not are removed on
+  migrate.
+* Purchase-side variance against the index (PUR-03) and per-variant material content from the BOM (SAL-02,
   calculated) come with the buying and BOM work.
 
 ## 8. Not in this phase (BRD references)

@@ -138,7 +138,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Masters",
-   "link_count": 5,
+   "link_count": 6,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -146,9 +146,20 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Metal Rate",
+   "label": "Price Index Rate",
    "link_count": 0,
-   "link_to": "Metal Rate",
+   "link_to": "Price Index Rate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Price Index Material",
+   "link_count": 0,
+   "link_to": "Price Index Material",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -198,7 +209,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-16 18:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Enquiry Management",

@@ -18,7 +18,7 @@
    "label": "Aluminium Rate Trend"
   }
  ],
- "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Enquiries\", \"col\": 3}}, {\"id\": \"nu002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Awaiting Technical Clearance\", \"col\": 3}}, {\"id\": \"nu003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quoted - Decision Pending\", \"col\": 3}}, {\"id\": \"nu004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Orders This Month\", \"col\": 3}}, {\"id\": \"sp005\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ch006\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries Received\", \"col\": 6}}, {\"id\": \"ch007\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries by Status\", \"col\": 6}}, {\"id\": \"ch008\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Copper Rate Trend\", \"col\": 6}}, {\"id\": \"ch009\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Aluminium Rate Trend\", \"col\": 6}}, {\"id\": \"he010\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh011\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Enquiry\", \"col\": 3}}, {\"id\": \"sh012\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Metal Rate\", \"col\": 3}}, {\"id\": \"sh013\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Project\", \"col\": 3}}, {\"id\": \"sh014\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quotation\", \"col\": 3}}, {\"id\": \"sh015\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Acknowledgement\", \"col\": 3}}, {\"id\": \"sh016\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Enquiry Register\", \"col\": 3}}, {\"id\": \"sh017\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Enquiry Summary\", \"col\": 3}}, {\"id\": \"sh018\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Marketing Plan vs Achievement\", \"col\": 3}}, {\"id\": \"sh019\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Lost Order Register\", \"col\": 3}}, {\"id\": \"sp020\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"he021\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Enquiry to Order</b></span>\", \"col\": 12}}, {\"id\": \"ca022\", \"type\": \"card\", \"data\": {\"card_name\": \"Enquiry to Order\", \"col\": 4}}, {\"id\": \"ca023\", \"type\": \"card\", \"data\": {\"card_name\": \"Metal Pricing\", \"col\": 4}}, {\"id\": \"ca024\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers and Reports\", \"col\": 4}}, {\"id\": \"ca025\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters and Setup\", \"col\": 4}}]",
+ "content": "[{\"id\": \"nu001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Enquiries\", \"col\": 3}}, {\"id\": \"nu002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Awaiting Technical Clearance\", \"col\": 3}}, {\"id\": \"nu003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quoted - Decision Pending\", \"col\": 3}}, {\"id\": \"nu004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Orders This Month\", \"col\": 3}}, {\"id\": \"sp005\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ch006\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries Received\", \"col\": 6}}, {\"id\": \"ch007\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries by Status\", \"col\": 6}}, {\"id\": \"ch008\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Copper Rate Trend\", \"col\": 6}}, {\"id\": \"ch009\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Aluminium Rate Trend\", \"col\": 6}}, {\"id\": \"he010\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sh011\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Enquiry\", \"col\": 3}}, {\"id\": \"sh012\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Price Index Rate\", \"col\": 3}}, {\"id\": \"sh013\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Busduct Project\", \"col\": 3}}, {\"id\": \"sh014\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quotation\", \"col\": 3}}, {\"id\": \"sh015\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Acknowledgement\", \"col\": 3}}, {\"id\": \"sh016\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Enquiry Register\", \"col\": 3}}, {\"id\": \"sh017\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Enquiry Summary\", \"col\": 3}}, {\"id\": \"sh018\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Marketing Plan vs Achievement\", \"col\": 3}}, {\"id\": \"sh019\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Lost Order Register\", \"col\": 3}}, {\"id\": \"sp020\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"he021\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Enquiry to Order</b></span>\", \"col\": 12}}, {\"id\": \"ca022\", \"type\": \"card\", \"data\": {\"card_name\": \"Enquiry to Order\", \"col\": 4}}, {\"id\": \"ca023\", \"type\": \"card\", \"data\": {\"card_name\": \"Index Pricing\", \"col\": 4}}, {\"id\": \"ca024\", \"type\": \"card\", \"data\": {\"card_name\": \"Registers and Reports\", \"col\": 4}}, {\"id\": \"ca025\", \"type\": \"card\", \"data\": {\"card_name\": \"Masters and Setup\", \"col\": 4}}]",
  "creation": "2026-12-16 12:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -108,8 +108,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Metal Pricing",
-   "link_count": 3,
+   "label": "Index Pricing",
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -117,9 +117,20 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Metal Rate",
+   "label": "Price Index Rate",
    "link_count": 0,
-   "link_to": "Metal Rate",
+   "link_to": "Price Index Rate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Price Index Material",
+   "link_count": 0,
+   "link_to": "Price Index Material",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -139,9 +150,9 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Open Order Metal Exposure",
+   "label": "Open Order Material Exposure",
    "link_count": 0,
-   "link_to": "Open Order Metal Exposure",
+   "link_to": "Open Order Material Exposure",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -246,9 +257,9 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Open Order Metal Exposure",
+   "label": "Open Order Material Exposure",
    "link_count": 0,
-   "link_to": "Open Order Metal Exposure",
+   "link_to": "Open Order Material Exposure",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -257,7 +268,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Masters and Setup",
-   "link_count": 8,
+   "link_count": 9,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -265,9 +276,20 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Metal Rate",
+   "label": "Price Index Rate",
    "link_count": 0,
-   "link_to": "Metal Rate",
+   "link_to": "Price Index Rate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Price Index Material",
+   "link_count": 0,
+   "link_to": "Price Index Material",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -350,7 +372,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-16 18:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
  "name": "Entraco CRM",
@@ -390,8 +412,8 @@
   {
    "color": "Yellow",
    "doc_view": "List",
-   "label": "Metal Rate",
-   "link_to": "Metal Rate",
+   "label": "Price Index Rate",
+   "link_to": "Price Index Rate",
    "type": "DocType"
   },
   {

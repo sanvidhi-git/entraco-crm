@@ -12,11 +12,11 @@
  "modified": "2026-12-16 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Booking",
- "name": "Open Order Metal Exposure",
+ "name": "Open Order Material Exposure",
  "owner": "Administrator",
  "prepared_report": 0,
  "ref_doctype": "Sales Order",
- "report_name": "Open Order Metal Exposure",
+ "report_name": "Open Order Material Exposure",
  "report_type": "Script Report",
  "roles": [
   {
