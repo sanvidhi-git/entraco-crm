@@ -66,6 +66,8 @@ def run():
 			raise AssertionError(msg)
 
 	company = frappe.get_all("Company", pluck="name")[0]
+	# India Compliance sites need an HSN code on every item
+	HSN = {"gst_hsn_code": "85371000"} if frappe.get_meta("Item").has_field("gst_hsn_code") else {}
 
 	# ---------------------------------------------------------------- 0. users and settings
 	def setup():
@@ -681,7 +683,7 @@ def run():
 		items = {}
 		for code, index in ((f"CU-STRIP-{TAG}", "Copper"), (f"CRCA-{TAG}", "Steel - CRCA Sheet")):
 			frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": code, "item_group": frappe.get_all("Item Group",
-				filters={"is_group": 0}, pluck="name")[0], "stock_uom": "Kg", "is_stock_item": 1, "purchase_price_index": index,
+				filters={"is_group": 0}, pluck="name")[0], "stock_uom": "Kg", "is_stock_item": 1, "purchase_price_index": index, **HSN,
 				"index_uom_factor": 1}).insert()
 			items[index] = code
 		X.rm = items
@@ -715,7 +717,7 @@ def run():
 		for code, uom, index in ((f"EPOXY-{TAG}", "Kg", "Epoxy Powder Coating"), (f"BOLT-{TAG}", "Nos", None),
 				(f"BD-4000-CU-{TAG}", "Nos", None)):
 			frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": code, "item_group": group, "stock_uom": uom,
-				"is_stock_item": 1, "purchase_price_index": index}).insert()
+				"is_stock_item": 1, "purchase_price_index": index, **HSN}).insert()
 		# a standard BOM for 10 m of 4000 A Cu sandwich busduct
 		bom = frappe.get_doc({"doctype": "BOM", "item": f"BD-4000-CU-{TAG}", "company": company, "quantity": 10,
 			"rm_cost_as_per": "Valuation Rate", "items": [

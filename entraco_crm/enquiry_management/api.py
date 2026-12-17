@@ -111,7 +111,7 @@ def default_busduct_item():
 		return s.default_busduct_item
 	if not frappe.db.exists("Item", DEFAULT_ITEM_CODE):
 		uom = "Meter" if frappe.db.exists("UOM", "Meter") else "Nos"
-		frappe.get_doc({
+		item = frappe.get_doc({
 			"doctype": "Item",
 			"item_code": DEFAULT_ITEM_CODE,
 			"item_name": "Busduct System (engineered to order)",
@@ -120,10 +120,32 @@ def default_busduct_item():
 			"is_stock_item": 0,
 			"include_item_in_manufacturing": 0,
 			"description": "Busduct system engineered to order. Line description gives product, rating and route details.",
-		}).insert(ignore_permissions=True)
+		})
+		_set_gst_details(item)
+		item.insert(ignore_permissions=True)
 	frappe.db.set_single_value("Entraco CRM Settings", "default_busduct_item", DEFAULT_ITEM_CODE)
 	frappe.local.entraco_crm_settings = None
 	return DEFAULT_ITEM_CODE
+
+
+# India Compliance makes the HSN code mandatory on items: busduct (busbar trunking) systems are under 8537
+DEFAULT_HSN_CODE = "85371000"
+
+
+def _set_gst_details(item):
+	"""HSN code and the company's GST 18% item tax template, where India Compliance is installed."""
+	meta = frappe.get_meta("Item")
+	if meta.has_field("gst_hsn_code") and not item.get("gst_hsn_code"):
+		if not frappe.db.exists("GST HSN Code", DEFAULT_HSN_CODE):
+			frappe.get_doc({"doctype": "GST HSN Code", "hsn_code": DEFAULT_HSN_CODE,
+				"description": "Busbar trunking / busduct systems"}).insert(ignore_permissions=True)
+		item.gst_hsn_code = DEFAULT_HSN_CODE
+	if not item.get("taxes"):
+		for company in frappe.get_all("Company", pluck="name"):
+			abbr = frappe.get_cached_value("Company", company, "abbr")
+			template = f"GST 18% - {abbr}"
+			if frappe.db.exists("Item Tax Template", template):
+				item.append("taxes", {"item_tax_template": template})
 
 
 def _line_description(row):
