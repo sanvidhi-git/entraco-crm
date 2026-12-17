@@ -28,6 +28,10 @@
   "project_location",
   "consultant",
   "make_approval_status",
+  "boq_coverage",
+  "boq_lines_covered",
+  "design_revision",
+  "revision_status",
   "section_6",
   "related_enquiries_html",
   "section_7",
@@ -78,6 +82,8 @@
   "expected_finalisation_date",
   "probability",
   "competitors_quoting",
+  "revisions_section",
+  "revision_requests",
   "tab_20",
   "follow_up_by",
   "column_21",
@@ -275,6 +281,35 @@
    "options": "\nMake Approved\nMake Not Approved\nApproval Awaited",
    "fetch_from": "busduct_project.make_approval_status",
    "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "boq_coverage",
+   "fieldtype": "Select",
+   "label": "BOQ Coverage",
+   "options": "\nFull BOQ\nPartial BOQ\nNot from BOQ",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "boq_lines_covered",
+   "fieldtype": "Data",
+   "label": "BOQ Lines Enquired",
+   "read_only": 1
+  },
+  {
+   "fieldname": "design_revision",
+   "fieldtype": "Int",
+   "label": "Based on Design Rev.",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The project design revision this enquiry and its offer are based on"
+  },
+  {
+   "fieldname": "revision_status",
+   "fieldtype": "Data",
+   "label": "Design Revision Status",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "section_6",
@@ -571,6 +606,18 @@
    "label": "Competitors Quoting"
   },
   {
+   "fieldname": "revisions_section",
+   "fieldtype": "Section Break",
+   "label": "Offer Revision Requests",
+   "description": "Only parties who ask for a revised offer get one. Log each request here; the next quotation is made as the next revision."
+  },
+  {
+   "fieldname": "revision_requests",
+   "fieldtype": "Table",
+   "label": "Revision Requests",
+   "options": "Enquiry Revision Request"
+  },
+  {
    "fieldname": "tab_20",
    "fieldtype": "Tab Break",
    "label": "Follow Up"
@@ -753,7 +800,7 @@
    "link_fieldname": "busduct_enquiry"
   }
  ],
- "modified": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry",

@@ -155,6 +155,21 @@ v16 has two desk navigations. This app ships for both:
   (Settings > WhatsApp Sending = Frappe WhatsApp App) a *WhatsApp Message* is created and sent through the
   WhatsApp Business API, using the template's approved WhatsApp template name if given.
 
+## 7f. Project BOQ, partial enquiries and party-wise offer revisions
+
+* **Project BOQ** (`Project BOQ Item` on Busduct Project): the client's full busduct BOQ, one line per BOQ ref.
+  An enquiry takes all or only some lines (*Get Items from Project BOQ*, offered automatically on a new enquiry);
+  `Busduct Enquiry Item.project_boq_row` links back. The enquiry shows **BOQ Coverage** (Full / Partial / Not from
+  BOQ) and "n of m" lines, judged against the BOQ of the design revision it is based on (`boq_at_revision`).
+* **Design revisions**: once enquiries exist, BOQ edits mark lines `pending_change` (Added / Changed / Deleted).
+  *Actions > Record Design Change* closes them as the next `design_revision` (log in `Project Design Revision`,
+  with the enquiries quoting those lines). Lines used by enquiries cannot be removed, only set to Deleted.
+* **Nobody is moved automatically**: each enquiry keeps `design_revision`; `revision_status` flags enquiries whose
+  quoted lines changed later. *Log Revision Request* (`Enquiry Revision Request`) is used only for a party that
+  asks; it can update that enquiry's lines to the current BOQ. The next quotation from the enquiry is the next
+  revision (`previous_quotation`, `quotation_revision`, `design_revision` on Quotation); submitting it closes the
+  open requests. The project form shows a BOQ x enquiry coverage matrix (green current, amber older design).
+
 ## 8. Not in this phase (BRD references)
 
 * Sales targets per salesperson / office.

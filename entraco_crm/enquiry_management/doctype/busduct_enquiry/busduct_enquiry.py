@@ -29,6 +29,7 @@ class BusductEnquiry(Document):
 		self.set_defaults()
 		self.set_party_from_customer()
 		self.calculate_scope()
+		self.set_boq_coverage()
 		self.set_follow_up()
 		self.set_offer_values()
 		self.set_day_counts()
@@ -70,6 +71,42 @@ class BusductEnquiry(Document):
 		self.estimated_value = value
 		self.rating_summary = ", ".join(ratings)[:140]
 		self.busduct_types = ", ".join(types)
+
+	def set_boq_coverage(self):
+		"""Full or partial BOQ, and whether a later design change on the project touches the lines this party enquired for."""
+		project = frappe.get_doc("Busduct Project", self.busduct_project) if self.busduct_project else None
+		if project and self.is_new() and not self.design_revision:
+			self.design_revision = cint(project.design_revision)
+		if not project or not project.boq_items:
+			self.boq_coverage = "Not from BOQ" if project else None
+			self.boq_lines_covered = None
+			self.revision_status = None
+			return
+		from entraco_crm.entraco_crm.doctype.busduct_project.busduct_project import boq_at_revision
+
+		boq = {r.name: r for r in project.boq_items}
+		# coverage is judged against the BOQ of the design revision this party was quoted on
+		active = [r.name for r in boq_at_revision(project, cint(self.design_revision))]
+		covered = {row.project_boq_row for row in self.items if row.project_boq_row in boq}
+		n = len(covered & set(active))
+		if not covered:
+			self.boq_coverage = "Not from BOQ"
+		elif active and n == len(active):
+			self.boq_coverage = "Full BOQ"
+		else:
+			self.boq_coverage = "Partial BOQ"
+		self.boq_lines_covered = _("{0} of {1}").format(n, len(active)) if covered else None
+
+		rev = cint(self.design_revision)
+		touched = sorted({boq[c].boq_ref for c in covered if cint(boq[c].changed_in_rev) > rev})
+		open_request = any(r.status == "Open" for r in self.get("revision_requests") or [])
+		if open_request:
+			self.revision_status = _("Revision requested")
+		elif touched:
+			self.revision_status = _("Design Rev. {0} changed line(s) {1}; party has not asked for a revision").format(
+				cint(project.design_revision), ", ".join(touched))
+		else:
+			self.revision_status = _("Current")
 
 	def set_follow_up(self):
 		if self.follow_ups:
@@ -193,6 +230,52 @@ class BusductEnquiry(Document):
 		self.save()
 		return self.status
 
+	@frappe.whitelist()
+	def log_revision_request(self, reason="Design Change", description=None, requested_by=None, update_from_boq=1):
+		"""The party has asked for a revised offer. Only this enquiry moves to the project's current design revision;
+		the other parties stay on the revision they were quoted."""
+		if self.status in CLOSED_STATUSES:
+			frappe.throw(_("Enquiry {0} is {1}").format(self.name, self.status))
+		project = frappe.get_doc("Busduct Project", self.busduct_project) if self.busduct_project else None
+		project_rev = cint(project.design_revision) if project else 0
+		updated = []
+		if cint(update_from_boq) and project and project.boq_items:
+			updated = self.update_lines_from_boq(project)
+			self.design_revision = project_rev
+		self.append("revision_requests", {
+			"request_date": nowdate(), "reason": reason, "description": description, "requested_by": requested_by,
+			"design_revision": project_rev, "status": "Open", "lines_updated": "\n".join(updated) or None,
+		})
+		if self.enquiry_type != "Revision / Re-enquiry":
+			self.enquiry_type = "Revision / Re-enquiry"
+		self.save()
+		return {"updated": updated, "design_revision": project_rev}
+
+	def update_lines_from_boq(self, project):
+		boq = {r.name: r for r in project.boq_items}
+		changes, keep = [], []
+		for row in self.items:
+			line = boq.get(row.project_boq_row) if row.project_boq_row else None
+			if row.project_boq_row and (not line or line.line_status == "Deleted"):
+				changes.append(_("{0}: removed (deleted from the project BOQ)").format(row.boq_ref))
+				continue
+			if line:
+				diff = []
+				for f in ("product_type", "rating_amp", "conductor", "voltage", "ip_rating", "configuration", "quantity", "uom",
+						"item_code", "metal_kg_per_unit", "bom", "description"):
+					new, old = line.get(f), row.get(f)
+					if (new or None) != (old or None) and not (isinstance(new, (int, float)) and flt(new) == flt(old)):
+						diff.append(f"{frappe.unscrub(f)} {old or '-'} > {new or '-'}")
+						row.set(f, new)
+				row.boq_revision = cint(line.changed_in_rev)
+				if diff:
+					changes.append(f"{row.boq_ref}: " + "; ".join(diff))
+			keep.append(row)
+		self.items = keep
+		for i, row in enumerate(self.items, 1):
+			row.idx = i
+		return changes
+
 	def _declare_quotations_lost(self, lost_reason, competitor, remarks):
 		for name in frappe.get_all("Quotation", filters={"busduct_enquiry": self.name, "docstatus": 1,
 				"status": ("in", ("Open", "Replied", "Partially Ordered"))}, pluck="name"):
@@ -249,7 +332,8 @@ def get_project_enquiries(busduct_project, exclude=None):
 		"Busduct Enquiry",
 		filters=filters,
 		fields=["name", "enquiry_date", "party_type", "customer_name", "status", "offer_value_inr", "quotation",
-			"sales_office", "enquiry_owner", "sales_order"],
+			"sales_office", "enquiry_owner", "sales_order", "quotation_revision", "boq_coverage", "boq_lines_covered",
+			"design_revision", "revision_status"],
 		order_by="enquiry_date desc, name desc",
 		limit=50,
 	)

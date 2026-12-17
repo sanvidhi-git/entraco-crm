@@ -785,6 +785,138 @@ def run():
 
 	check("7.2 print formats render (quotation, data sheet, order acknowledgement)", prints, SALES_MANAGER)
 
+	# ---------------------------------------------------------------- 9. project BOQ, partial enquiries, design revisions
+	def boq_project():
+		p = frappe.get_doc({"doctype": "Busduct Project", "project_name": f"Pharma Plant Expansion {TAG}", "end_client": "Medica Labs",
+			"location": "Sanand", "sector": "Data Centre", "company": company, "boq_items": [
+				{"boq_ref": "B-01", "product_type": "Sandwich Busduct", "rating_amp": 4000, "conductor": "Copper", "voltage": "LV (415 V)",
+					"quantity": 120, "uom": "Mtr", "metal_kg_per_unit": 38},
+				{"boq_ref": "B-02", "product_type": "Sandwich Busduct", "rating_amp": 2500, "conductor": "Aluminium", "quantity": 80,
+					"uom": "Mtr", "metal_kg_per_unit": 14},
+				{"boq_ref": "B-03", "product_type": "Tap-off Box", "rating_amp": 400, "quantity": 12, "uom": "Nos"},
+			]}).insert()
+		p.boq_items[1].quantity = 85  # edits before any enquiry are not design changes
+		p.save()
+		ok(not any(r.pending_change for r in p.boq_items) and p.design_revision == 0, "no pending change before enquiries")
+		X.bp = p.name
+		X.boq = {r.boq_ref: r for r in p.boq_items}
+		return f"{p.name}: BOQ B-01..B-03, design Rev. 0"
+
+	check("9.1 project BOQ entered (client's full busduct BOQ)", boq_project, SALES_USER)
+
+	RATES = {"B-01": 0, "B-02": 30000, "B-03": 38000}
+
+	def boq_lines(*refs):
+		rows = []
+		for ref in refs:
+			b = X.boq[ref]
+			rows.append({"boq_ref": ref, "project_boq_row": b.name, "boq_revision": 0, "product_type": b.product_type,
+				"rating_amp": b.rating_amp, "conductor": b.conductor, "voltage": b.voltage, "quantity": b.quantity, "uom": b.uom,
+				"metal_kg_per_unit": b.metal_kg_per_unit, "estimated_rate": RATES[ref],
+				"conversion_value_per_unit": {"B-01": 18000, "B-02": 9000}.get(ref, 0)})
+		return rows
+
+	def boq_enquiries():
+		out = []
+		for key, party, refs in (("ea", f"Apex MEP {TAG}", ("B-01", "B-02", "B-03")), ("eb", f"Bharat Electricals {TAG}", ("B-01", "B-03"))):
+			d = frappe.get_doc({"doctype": "Busduct Enquiry", "company": company, "sales_office": "Ahmedabad", "busduct_project": X.bp,
+				"party_type": "Electrical Contractor", "customer_name": party, "contact_person": "Site Engineer", "clearance_required": 0,
+				"items": boq_lines(*refs)}).insert()
+			X[key] = d.name
+			out.append(f"{d.name} {d.boq_coverage} ({d.boq_lines_covered})")
+		ea, eb = (frappe.get_doc("Busduct Enquiry", X[k]) for k in ("ea", "eb"))
+		ok(ea.boq_coverage == "Full BOQ" and ea.boq_lines_covered == "3 of 3", f"A {ea.boq_coverage} {ea.boq_lines_covered}")
+		ok(eb.boq_coverage == "Partial BOQ" and eb.boq_lines_covered == "2 of 3", f"B {eb.boq_coverage} {eb.boq_lines_covered}")
+		ok(ea.design_revision == 0 and ea.revision_status == "Current", ea.revision_status)
+		ec = frappe.get_doc({"doctype": "Busduct Enquiry", "company": company, "sales_office": "Ahmedabad", "busduct_project": X.bp,
+			"party_type": "OEM / Panel Builder", "customer_name": f"Cubicle Panels {TAG}", "clearance_required": 0,
+			"items": [{"product_type": "Busbars", "quantity": 4, "uom": "Nos"}]}).insert()
+		ok(ec.boq_coverage == "Not from BOQ", ec.boq_coverage)
+		X.ec = ec.name
+		return "; ".join(out) + f"; {ec.name} {ec.boq_coverage}"
+
+	check("9.2 enquiries for the full BOQ, part of the BOQ, and outside the BOQ", boq_enquiries, SALES_USER)
+
+	def boq_quotes():
+		out = []
+		for key in ("ea", "eb"):
+			create_customer(X[key])
+			q = frappe.get_doc("Quotation", make_quotation(X[key]))
+			ok([r.boq_ref for r in q.items] == [r.boq_ref for r in frappe.get_doc("Busduct Enquiry", X[key]).items], "BOQ refs on lines")
+			q.submit()
+			X["q" + key] = q.name
+			out.append(f"{q.name} Rev {q.quotation_revision} {q.net_total}")
+		return ", ".join(out)
+
+	check("9.3 offers to both parties at design Rev. 0", boq_quotes, SALES_MANAGER)
+
+	def design_change():
+		p = frappe.get_doc("Busduct Project", X.bp)
+		rows = {r.boq_ref: r for r in p.boq_items}
+		rows["B-01"].quantity = 150
+		rows["B-02"].line_status = "Deleted"
+		p.append("boq_items", {"boq_ref": "B-04", "product_type": "Resin Cast Busduct", "rating_amp": 1600, "quantity": 60, "uom": "Mtr"})
+		p.save()
+		ok({r.boq_ref: r.pending_change for r in p.boq_items} == {"B-01": "Changed", "B-02": "Deleted", "B-03": None, "B-04": "Added"},
+			{r.boq_ref: r.pending_change for r in p.boq_items})
+		m = p.record_design_change("Client revised SLD: main run longer, 2500 A run dropped, rising main added", "SLD Rev B")
+		ok(m["revision"] == 1 and set(m["affected"]) == {X.ea, X.eb}, m)
+		ea, eb = (frappe.get_doc("Busduct Enquiry", X[k]) for k in ("ea", "eb"))
+		ok(ea.design_revision == 0 and "B-01, B-02" in ea.revision_status, ea.revision_status)
+		ok(eb.design_revision == 0 and "B-01" in eb.revision_status and "B-02" not in eb.revision_status, eb.revision_status)
+		ok(ea.quotation == X.qea and eb.quotation == X.qeb, "offers unchanged")
+		ok(frappe.get_doc("Busduct Enquiry", X.ec).revision_status == "Current", "enquiry outside the BOQ untouched")
+		ok(ea.boq_coverage == "Full BOQ" and ea.boq_lines_covered == "3 of 3", f"A judged on its own Rev. 0 BOQ: {ea.boq_lines_covered}")
+		return f"Rev 1: {', '.join(m['changed'])}; A: {ea.revision_status}; B: {eb.revision_status}"
+
+	check("9.4 design change recorded as project Rev. 1; parties stay on their offers and are flagged", design_change, SALES_USER)
+
+	def remove_used_line():
+		p = frappe.get_doc("Busduct Project", X.bp)
+		p.boq_items = [r for r in p.boq_items if r.boq_ref != "B-03"]
+		p.save()
+
+	expect_error("9.5 removing a BOQ line that enquiries use is blocked (mark it Deleted instead)", remove_used_line, "Deleted", SALES_USER)
+
+	def revision_request():
+		eb = frappe.get_doc("Busduct Enquiry", X.eb)
+		m = eb.log_revision_request("Design Change", "Asked for revised offer per SLD Rev B", "Site Engineer", 1)
+		eb.reload()
+		b01 = [r for r in eb.items if r.boq_ref == "B-01"][0]
+		ok(flt(b01.quantity) == 150 and b01.boq_revision == 1 and eb.design_revision == 1, f"{b01.quantity} {b01.boq_revision}")
+		ok(eb.revision_status == "Revision requested" and eb.revision_requests[-1].status == "Open", eb.revision_status)
+		ok(eb.boq_coverage == "Partial BOQ" and eb.boq_lines_covered == "2 of 3", f"B on the Rev. 1 BOQ: {eb.boq_lines_covered}")
+		ea = frappe.get_doc("Busduct Enquiry", X.ea)
+		ok(flt([r for r in ea.items if r.boq_ref == "B-01"][0].quantity) == 120 and ea.design_revision == 0, "A untouched")
+		return f"B lines updated: {m['updated']}; A stays at Rev 0"
+
+	check("9.6 only party B asks for a revision: B moves to design Rev. 1, A stays on its old revision", revision_request, SALES_USER)
+
+	def revised_quote():
+		q = frappe.get_doc("Quotation", make_quotation(X.eb))
+		ok(q.previous_quotation == X.qeb and q.quotation_revision == 1 and q.design_revision == 1,
+			f"{q.previous_quotation} {q.quotation_revision} {q.design_revision}")
+		ok(flt([r for r in q.items if r.boq_ref == "B-01"][0].qty) == 150, "revised quantity quoted")
+		q.submit()
+		eb = frappe.get_doc("Busduct Enquiry", X.eb)
+		req = eb.revision_requests[-1]
+		ok(eb.quotation == q.name and eb.quotation_revision == 1, f"{eb.quotation} {eb.quotation_revision}")
+		ok(req.status == "Offer Revised" and req.revised_quotation == q.name and eb.revision_status == "Current",
+			f"{req.status} {eb.revision_status}")
+		ea = frappe.get_doc("Busduct Enquiry", X.ea)
+		ok(ea.quotation == X.qea and ea.quotation_revision == 0, "A still on Rev 0")
+		cov = __import__("entraco_crm.entraco_crm.doctype.busduct_project.busduct_project", fromlist=["x"]).boq_coverage(
+			frappe.get_doc("Busduct Project", X.bp))
+		by = {e.name: e for e in cov["enquiries"]}
+		ok(by[X.eb].design_revision == 1 and by[X.ea].design_revision == 0, "coverage matrix revisions")
+		from entraco_crm.enquiry_management.report.project_enquiry_summary.project_enquiry_summary import execute as summary
+
+		rows = {r["name"]: r for r in summary({"busduct_project": X.bp})[1]}
+		ok(rows[X.ea]["revision_status"].startswith("Design Rev. 1") and rows[X.eb]["design_revision"] == 1, "summary report")
+		return f"{q.name} Rev 1 (revision of {X.qeb}); request closed; A remains on {X.qea} Rev 0"
+
+	check("9.7 revised quotation to B is Rev. 1 of its offer and closes the request; A keeps Rev. 0", revised_quote, SALES_MANAGER)
+
 	# ---------------------------------------------------------------- 8. reversal
 	def cancel_order():
 		frappe.get_doc("Delivery Note", X.dn).cancel()

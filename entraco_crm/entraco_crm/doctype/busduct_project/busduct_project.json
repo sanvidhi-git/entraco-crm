@@ -26,6 +26,15 @@
   "column_5",
   "expected_order_date",
   "company",
+  "boq_tab_section",
+  "design_revision",
+  "boq_column",
+  "design_revision_date",
+  "boq_section_2",
+  "boq_items",
+  "boq_coverage_html",
+  "design_revisions_section",
+  "design_revisions",
   "section_6",
   "enquiries_html",
   "section_7",
@@ -168,6 +177,56 @@
    "hidden": 1
   },
   {
+   "fieldname": "boq_tab_section",
+   "fieldtype": "Section Break",
+   "label": "Project BOQ and Design Revisions",
+   "description": "The client's full BOQ for busduct. Each contractor may enquire for all of it or only some lines. When the client's design changes, edit the BOQ and use Actions > Record Design Change."
+  },
+  {
+   "fieldname": "design_revision",
+   "fieldtype": "Int",
+   "label": "Current Design Rev.",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "boq_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "design_revision_date",
+   "fieldtype": "Date",
+   "label": "Design Rev. Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "boq_section_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "boq_items",
+   "fieldtype": "Table",
+   "label": "Project BOQ",
+   "options": "Project BOQ Item"
+  },
+  {
+   "fieldname": "boq_coverage_html",
+   "fieldtype": "HTML",
+   "label": "BOQ Coverage by Enquiry"
+  },
+  {
+   "fieldname": "design_revisions_section",
+   "fieldtype": "Section Break",
+   "label": "Design Revision Log",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "design_revisions",
+   "fieldtype": "Table",
+   "label": "Design Revisions",
+   "options": "Project Design Revision"
+  },
+  {
    "fieldname": "section_6",
    "fieldtype": "Section Break",
    "label": "Enquiries on this Project",
@@ -192,7 +251,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-17 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
  "name": "Busduct Project",

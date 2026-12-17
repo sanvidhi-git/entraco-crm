@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "field_order": [
+  "request_date",
+  "reason",
+  "requested_by",
+  "description",
+  "design_revision",
+  "status",
+  "revised_quotation",
+  "quotation_revision",
+  "lines_updated"
+ ],
+ "fields": [
+  {
+   "fieldname": "request_date",
+   "fieldtype": "Date",
+   "label": "Requested On",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Select",
+   "label": "Reason",
+   "options": "Design Change\nScope Change\nCommercial\nTechnical Clarification\nOther",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Data",
+   "label": "Requested By (party contact)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Details",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "design_revision",
+   "fieldtype": "Int",
+   "label": "Project Design Rev.",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nOffer Revised\nDeclined",
+   "default": "Open",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "revised_quotation",
+   "fieldtype": "Link",
+   "label": "Revised Quotation",
+   "options": "Quotation",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "quotation_revision",
+   "fieldtype": "Int",
+   "label": "Quotation Rev.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lines_updated",
+   "fieldtype": "Small Text",
+   "label": "Enquiry Lines Updated",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-17 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Enquiry Revision Request",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

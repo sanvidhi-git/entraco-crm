@@ -1,0 +1,166 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "field_order": [
+  "boq_ref",
+  "product_type",
+  "rating_amp",
+  "conductor",
+  "voltage",
+  "ip_rating",
+  "configuration",
+  "column_1",
+  "quantity",
+  "uom",
+  "item_code",
+  "metal_kg_per_unit",
+  "bom",
+  "line_status",
+  "added_in_rev",
+  "changed_in_rev",
+  "pending_change",
+  "section_2",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "boq_ref",
+   "fieldtype": "Data",
+   "label": "BOQ Ref.",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "The client's BOQ item number, e.g. 3.1 or B-02"
+  },
+  {
+   "fieldname": "product_type",
+   "fieldtype": "Link",
+   "label": "Busduct Type",
+   "options": "Busduct Type",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "rating_amp",
+   "fieldtype": "Int",
+   "label": "Rating (A)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "conductor",
+   "fieldtype": "Select",
+   "label": "Conductor",
+   "options": "\nCopper\nAluminium",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "voltage",
+   "fieldtype": "Select",
+   "label": "Voltage",
+   "options": "\nLV (415 V)\nLV (690 V)\nMV 3.3 kV\nMV 6.6 kV\nMV 11 kV\nMV 22 kV\nMV 33 kV"
+  },
+  {
+   "fieldname": "ip_rating",
+   "fieldtype": "Select",
+   "label": "IP Rating",
+   "options": "\nIP54\nIP55\nIP65\nIP66\nIP67\nIP68"
+  },
+  {
+   "fieldname": "configuration",
+   "fieldtype": "Data",
+   "label": "Configuration"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Select",
+   "label": "UOM",
+   "options": "Mtr\nNos\nSet\nLot",
+   "default": "Mtr"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "metal_kg_per_unit",
+   "fieldtype": "Float",
+   "label": "Conductor kg / unit"
+  },
+  {
+   "fieldname": "bom",
+   "fieldtype": "Link",
+   "label": "Standard BOM",
+   "options": "BOM"
+  },
+  {
+   "fieldname": "line_status",
+   "fieldtype": "Select",
+   "label": "Line Status",
+   "options": "Active\nDeleted",
+   "default": "Active",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Mark a line Deleted when a design change drops it; do not remove the row"
+  },
+  {
+   "fieldname": "added_in_rev",
+   "fieldtype": "Int",
+   "label": "Added in Design Rev.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "changed_in_rev",
+   "fieldtype": "Int",
+   "label": "Last Changed in Design Rev.",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "pending_change",
+   "fieldtype": "Data",
+   "label": "Change Not Yet Recorded",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-17 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entraco CRM",
+ "name": "Project BOQ Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

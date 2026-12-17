@@ -95,14 +95,30 @@ def quotation_validate(doc, method=None):
 		return
 	doc.busduct_project = enq.busduct_project
 	if doc.amended_from:
+		# a cancel-and-amend revision: amended_from already points at the (cancelled) earlier offer
 		doc.quotation_revision = cint(frappe.db.get_value("Quotation", doc.amended_from, "quotation_revision")) + 1
+	elif doc.previous_quotation:
+		doc.quotation_revision = cint(frappe.db.get_value("Quotation", doc.previous_quotation, "quotation_revision")) + 1
 	elif doc.is_new() and not doc.quotation_revision:
 		doc.quotation_revision = 0
+	if doc.is_new() and not doc.design_revision:
+		doc.design_revision = cint(frappe.db.get_value("Busduct Enquiry", doc.busduct_enquiry, "design_revision"))
 
 
 def quotation_changed(doc, method=None):
-	if doc.get("busduct_enquiry"):
-		sync_offer(doc.busduct_enquiry)
+	if not doc.get("busduct_enquiry"):
+		return
+	if method == "on_submit" and (doc.get("previous_quotation") or doc.amended_from):
+		close_revision_requests(doc)
+	sync_offer(doc.busduct_enquiry)
+
+
+def close_revision_requests(quotation):
+	"""A revised offer has gone out: the party's open revision requests are answered by it."""
+	for name in frappe.get_all("Enquiry Revision Request", filters={"parent": quotation.busduct_enquiry,
+			"parenttype": "Busduct Enquiry", "status": "Open"}, pluck="name"):
+		frappe.db.set_value("Enquiry Revision Request", name, {"status": "Offer Revised",
+			"revised_quotation": quotation.name, "quotation_revision": quotation.quotation_revision})
 
 
 def sync_offer(enquiry):
@@ -111,7 +127,7 @@ def sync_offer(enquiry):
 
 	latest = frappe.get_all("Quotation", filters={"busduct_enquiry": enquiry, "docstatus": 1},
 		fields=["name", "quotation_revision", "net_total", "currency", "conversion_rate", "transaction_date"],
-		order_by="creation desc", limit=1)
+		order_by="quotation_revision desc, creation desc", limit=1)
 	current = frappe.db.get_value("Busduct Enquiry", enquiry, "offer_submission_date")
 	if latest:
 		q = latest[0]

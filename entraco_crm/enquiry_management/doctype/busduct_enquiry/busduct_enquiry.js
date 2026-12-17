@@ -28,6 +28,15 @@ frappe.ui.form.on("Busduct Enquiry", {
 		if (open) {
 			frm.add_custom_button(__("Add Follow-up"), () => follow_up_dialog(frm), __("Actions"));
 		}
+		if (open && frm.doc.quotation) {
+			frm.add_custom_button(__("Log Revision Request"), () => revision_request_dialog(frm), __("Actions"));
+		}
+		if (open && frm.doc.busduct_project) {
+			frm.add_custom_button(__("Get Items from Project BOQ"), () => boq_dialog(frm), __("Actions"));
+		}
+		if (frm.doc.revision_status && frm.doc.revision_status !== __("Current")) {
+			frm.dashboard.set_headline_alert(frappe.utils.escape_html(frm.doc.revision_status), "orange");
+		}
 		if (open && !frm.doc.sales_order) {
 			frm.add_custom_button(__("Mark Lost"), () => lost_dialog(frm), __("Actions"));
 		}
@@ -56,7 +65,7 @@ frappe.ui.form.on("Busduct Enquiry", {
 			frm.add_custom_button(__("Data Sheet"), () => make_and_open(frm,
 				"entraco_crm.enquiry_management.api.make_data_sheet", "Busduct Data Sheet"), __("Create"));
 			if (!["PO Received"].includes(frm.doc.status)) {
-				frm.add_custom_button(__("Quotation"), () => {
+				frm.add_custom_button(frm.doc.quotation ? __("Revised Quotation") : __("Quotation"), () => {
 					if (!frm.doc.customer) {
 						frappe.msgprint(__("Create the customer first (Create > Customer) or select an existing customer."));
 						return;
@@ -87,8 +96,13 @@ frappe.ui.form.on("Busduct Enquiry", {
 		}
 	},
 
+	onload_post_render(frm) {
+		offer_boq(frm);
+	},
+
 	busduct_project(frm) {
 		if (!frm.doc.busduct_project) return render_related(frm, []);
+		offer_boq(frm);
 		frappe.call({
 			method: "entraco_crm.enquiry_management.doctype.busduct_enquiry.busduct_enquiry.get_project_enquiries",
 			args: { busduct_project: frm.doc.busduct_project, exclude: frm.doc.name },
@@ -301,4 +315,99 @@ function render_design_tasks(frm, rows) {
 	field.$wrapper.html(`<table class="table table-bordered table-sm small">
 		<thead><tr><th>${__("Task")}</th><th>${__("Type")}</th><th>${__("Design Engineer")}</th><th>${__("Required By")}</th><th>${__("Status")}</th></tr></thead>
 		<tbody>${body}</tbody></table>`);
+}
+
+function offer_boq(frm) {
+	// a new enquiry on a project that has a BOQ starts by ticking which BOQ lines this party enquired for
+	if (!frm.is_new() || !frm.doc.busduct_project || (frm.doc.items || []).some((r) => r.product_type)) return;
+	frappe.call({
+		method: "entraco_crm.entraco_crm.doctype.busduct_project.busduct_project.get_project_boq",
+		args: { busduct_project: frm.doc.busduct_project },
+	}).then((r) => { if (((r.message || {}).lines || []).length) boq_dialog(frm); });
+}
+
+function boq_dialog(frm) {
+	if (!frm.doc.busduct_project) {
+		frappe.msgprint(__("Select the project first"));
+		return;
+	}
+	frappe.call({
+		method: "entraco_crm.entraco_crm.doctype.busduct_project.busduct_project.get_project_boq",
+		args: { busduct_project: frm.doc.busduct_project },
+	}).then((r) => {
+		const data = r.message || {};
+		const have = new Set((frm.doc.items || []).map((row) => row.project_boq_row).filter(Boolean));
+		const lines = (data.lines || []).filter((l) => !have.has(l.name));
+		if (!(data.lines || []).length) {
+			frappe.msgprint(__("Project {0} has no BOQ yet. Enter the BOQ on the project, or add the enquiry lines directly.", [frm.doc.busduct_project]));
+			return;
+		}
+		if (!lines.length) {
+			frappe.msgprint(__("All project BOQ lines are already in this enquiry."));
+			return;
+		}
+		const options = lines.map((l) => ({
+			value: l.name, checked: 1,
+			label: `${l.boq_ref}: ` + [l.product_type, l.rating_amp ? l.rating_amp + " A" : "", l.conductor].filter(Boolean).join(" ")
+				+ `, ${l.quantity || 0} ${l.uom || ""}`,
+		}));
+		const d = new frappe.ui.Dialog({
+			title: __("Lines Enquired from Project BOQ (Design Rev. {0})", [data.design_revision]),
+			fields: [
+				{ fieldtype: "HTML", options: `<p class="small text-muted">${__("Tick the BOQ lines this party has asked a price for. Untick lines that are not in their RFQ.")}</p>` },
+				{ fieldname: "lines", fieldtype: "MultiCheck", options, columns: 1 },
+			],
+			primary_action_label: __("Add Lines"),
+			primary_action(v) {
+				const picked = lines.filter((l) => (v.lines || []).includes(l.name));
+				if (!picked.length) return;
+				// an untouched blank first row is replaced
+				(frm.doc.items || []).filter((row) => !row.product_type && !row.quantity && !row.project_boq_row)
+					.forEach((row) => frappe.model.clear_doc(row.doctype, row.name));
+				picked.forEach((l) => {
+					const row = frm.add_child("items");
+					["boq_ref", "product_type", "rating_amp", "conductor", "voltage", "ip_rating", "configuration", "quantity", "uom",
+						"item_code", "metal_kg_per_unit", "bom", "description"].forEach((f) => { if (l[f] !== undefined && l[f] !== null) row[f] = l[f]; });
+					row.project_boq_row = l.name;
+					row.boq_revision = l.changed_in_rev || 0;
+				});
+				if (frm.is_new()) frm.set_value("design_revision", data.design_revision);
+				frm.refresh_field("items");
+				frm.dirty();
+				d.hide();
+				frappe.show_alert({ message: __("{0} of {1} BOQ lines added. Save the enquiry.", [picked.length, (data.lines || []).length]), indicator: "green" });
+			},
+		});
+		d.show();
+	});
+}
+
+function revision_request_dialog(frm) {
+	const d = new frappe.ui.Dialog({
+		title: __("Party Asked for a Revised Offer"),
+		fields: [
+			{ fieldname: "reason", fieldtype: "Select", label: __("Reason"), reqd: 1, default: "Design Change",
+				options: "Design Change\nScope Change\nCommercial\nTechnical Clarification\nOther" },
+			{ fieldname: "requested_by", fieldtype: "Data", label: __("Requested by (contact)"), default: frm.doc.contact_person },
+			{ fieldname: "description", fieldtype: "Small Text", label: __("Details") },
+			{ fieldname: "update_from_boq", fieldtype: "Check", default: 1, label: __("Update this enquiry's lines to the project's current design revision"),
+				depends_on: "eval:true" },
+		],
+		primary_action_label: __("Log Request"),
+		primary_action(v) {
+			frm.call("log_revision_request", v).then((r) => {
+				d.hide();
+				const m = r.message || {};
+				frappe.msgprint({
+					title: __("Revision request logged"),
+					indicator: "blue",
+					message: (m.updated && m.updated.length
+						? __("Lines updated to design Rev. {0}:", [m.design_revision]) + "<br>" + m.updated.map(frappe.utils.escape_html).join("<br>")
+						: __("No line changed.")) + "<br><br>" + __("Next: Create > Revised Quotation. Other parties on this project are not affected."),
+				});
+				frm.reload_doc();
+			});
+		},
+	});
+	d.show();
 }

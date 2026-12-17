@@ -3,3 +3,4 @@
 [post_model_sync]
 entraco_crm.patches.v1.busduct_type_per_line
 entraco_crm.patches.v1.design_tasks_discounts_messaging
+entraco_crm.patches.v1.project_boq_revisions

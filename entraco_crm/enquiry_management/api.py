@@ -166,7 +166,14 @@ def make_quotation(enquiry):
 		"busduct_enquiry": doc.name,
 		"busduct_project": doc.busduct_project,
 		"entraco_subject": f"Supply of busduct system for {doc.project_name or doc.busduct_project}"[:140],
+		"design_revision": cint(doc.design_revision),
 	})
+	# a later quotation to the same party is the next revision of its offer (e.g. after it asked for a revision)
+	previous = frappe.get_all("Quotation", filters={"busduct_enquiry": doc.name, "docstatus": 1},
+		fields=["name", "quotation_revision"], order_by="quotation_revision desc, creation desc", limit=1)
+	if previous:
+		q.previous_quotation = previous[0].name
+		q.quotation_revision = cint(previous[0].quotation_revision) + 1
 	# a customer mapped to a PV formula is quoted on a price-variation clause with that formula
 	pv_formula = frappe.db.get_value("Customer", doc.customer, "pv_formula")
 	if pv_formula:
@@ -184,6 +191,7 @@ def make_quotation(enquiry):
 			"price_list_rate": flt(row.estimated_rate),
 			"description": _line_description(row),
 			"busduct_type": row.product_type,
+			"boq_ref": row.get("boq_ref"),
 			"busduct_rating": f"{row.rating_amp} A" if row.rating_amp else None,
 		}
 		kg = flt(row.metal_kg_per_unit)

@@ -4,6 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "boq_ref",
   "product_type",
   "rating_amp",
   "conductor",
@@ -21,9 +22,20 @@
   "conversion_value_per_unit",
   "currency",
   "section_2",
-  "description"
+  "description",
+  "project_boq_row",
+  "boq_revision"
  ],
  "fields": [
+  {
+   "fieldname": "boq_ref",
+   "fieldtype": "Data",
+   "label": "BOQ Ref.",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1,
+   "description": "Filled when the line is taken from the project BOQ"
+  },
   {
    "fieldname": "product_type",
    "fieldtype": "Link",
@@ -92,7 +104,7 @@
    "label": "Item",
    "options": "Item",
    "in_list_view": 1,
-   "columns": 2
+   "columns": 1
   },
   {
    "fieldname": "estimated_rate",
@@ -144,11 +156,24 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description / Route Details"
+  },
+  {
+   "fieldname": "project_boq_row",
+   "fieldtype": "Data",
+   "label": "Project BOQ Row",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "boq_revision",
+   "fieldtype": "Int",
+   "label": "BOQ Line Design Rev.",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 14:00:00.000000",
+ "modified": "2026-12-17 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry Item",
