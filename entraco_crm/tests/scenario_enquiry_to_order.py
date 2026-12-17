@@ -15,7 +15,7 @@ import time
 import traceback
 
 import frappe
-from frappe.utils import add_days, cint, flt, nowdate
+from frappe.utils import add_days, flt, nowdate
 
 DESIGN_USER = "design.engineer@entraco.test"
 SALES_USER = "sales.exec@entraco.test"
@@ -120,12 +120,29 @@ def run():
 		ok(d.consultant == X.consultant, "consultant fetched from project")
 		ok(flt(d.total_qty_mtr) == 120, d.total_qty_mtr)
 		ok(d.rating_summary == "4000A, 400A", d.rating_summary)
-		ok(cint(d.sandwich_busduct) and cint(d.other_products), "product flags")
+		ok(d.busduct_types == "Sandwich Busduct, Tap-off Box", d.busduct_types)
 		ok(str(d.submission_due_date) == str(add_days(d.enquiry_date, 7)), "default due date")
 		ok(d.name.startswith("EBB-"), d.name)
 		return f"{d.name} {d.status} {d.total_qty_mtr} m, est {d.estimated_value}"
 
 	check("1.2 enquiry from contractor A (F-SALES-01 fields, scope totals, due date)", first_enquiry, SALES_USER)
+
+	def new_busduct_type():
+		ok(frappe.db.count("Busduct Type") >= 8, "busduct types seeded")
+		name = f"Flexible Busbar Link {TAG}"
+		frappe.get_doc({"doctype": "Busduct Type", "busduct_type_name": name, "register_column": "Busbars"}).insert()
+		d = frappe.get_doc("Busduct Enquiry", X.e1)
+		d.append("items", {"product_type": name, "rating_amp": 4000, "quantity": 4, "uom": "Nos", "estimated_rate": 25000})
+		d.save()
+		ok(d.busduct_types == f"Sandwich Busduct, Tap-off Box, {name}", d.busduct_types)
+		from entraco_crm.enquiry_management.report.enquiry_register.enquiry_register import get_data
+
+		row = next(r for r in get_data(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate())) if r["name"] == X.e1)
+		ok(row["busbars"] == "4000A x 4 Nos" and row["others"] == "Tap-off Box 400A x 12 Nos", (row["busbars"], row["others"]))
+		X.new_type = name
+		return f"{name} added from the line; register columns: busbars '{row['busbars']}', others '{row['others']}'"
+
+	check("1.2b sales user adds a new Busduct Type on an enquiry line; enquiry register places it", new_busduct_type, SALES_USER)
 
 	def second_enquiry():
 		d = enquiry(f"PowerGrid Panels {TAG}", "OEM / Panel Builder", [
@@ -230,7 +247,8 @@ def run():
 				frappe.db.set_value("Price Index Rate", key, "rate", rate)
 			else:
 				frappe.get_doc({"doctype": "Price Index Rate", **key, "rate": rate}).insert()
-		frappe.db.delete("Price Index Rate", {"rate_date": nowdate(), "source": ("in", ("LME", "JPC (Steel)"))})
+		# rates other runs of this scenario left (the dispatch step adds LME / JPC rates)
+		frappe.db.delete("Price Index Rate", {"rate_date": (">=", add_days(nowdate(), -9)), "source": ("in", ("LME", "JPC (Steel)"))})
 		ok(flt(get_index_rate("Copper").rate) == 900, "latest copper rate")
 		ok(flt(get_index_rate("Copper", add_days(nowdate(), -5)).rate) == 850, "copper rate as on an earlier date")
 		ok(flt(get_index_rate("Steel - CRCA Sheet").rate) == 80, "steel rate carried from 10 days ago")
@@ -344,7 +362,8 @@ def run():
 		name = make_quotation(X.e1)
 		q = frappe.get_doc("Quotation", name)
 		ok(q.busduct_enquiry == X.e1 and q.busduct_project == X.project, "links on quotation")
-		ok(len(q.items) == 2 and q.items[0].item_code == "BUSDUCT-ETO", [i.item_code for i in q.items])
+		ok(len(q.items) == 3 and q.items[0].item_code == "BUSDUCT-ETO", [i.item_code for i in q.items])
+		ok([i.busduct_type for i in q.items] == ["Sandwich Busduct", "Tap-off Box", X.new_type], [i.busduct_type for i in q.items])
 		ok("4000 A" in q.items[0].description, q.items[0].description)
 		q.price_basis = "Price Variation Clause"
 		q.save()
@@ -408,7 +427,8 @@ def run():
 	def oa():
 		name = make_order_acknowledgement(X.e1, f"PO/{TAG}/01", nowdate(), add_days(nowdate(), 60))
 		d = frappe.get_doc("Order Acknowledgement", name)
-		ok(d.quotation == X.q2 and d.customer == X.customer and len(d.items) == 2, "prefilled from quotation")
+		ok(d.quotation == X.q2 and d.customer == X.customer and len(d.items) == 3, "prefilled from quotation")
+		ok(d.items[0].busduct_type == "Sandwich Busduct" and d.items[2].busduct_type == X.new_type, "busduct type on OA lines")
 		basis = {b.material: flt(b.rate) for b in d.material_basis}
 		ok(d.price_basis == "Price Variation Clause" and basis == TODAY, f"basis carried {basis}")
 		ok(d.pv_formula == "Straight Index - All Materials" and d.pv_method == "Straight Index", "PV formula carried")
@@ -461,6 +481,7 @@ def run():
 		ok(so.pv_method == "Straight Index", "PV formula frozen on the order")
 		content = {c.material: flt(c.qty_per_unit) for c in so.material_content if c.line_key == so.items[0].line_key}
 		ok(so.items[0].metal_linked and content == CONTENT, f"material content on order lines {content}")
+		ok([i.busduct_type for i in so.items] == ["Sandwich Busduct", "Tap-off Box", X.new_type], "busduct type on SO lines")
 		X.so = name
 		return f"{name} {so.base_net_total}; enquiry {e.status}"
 

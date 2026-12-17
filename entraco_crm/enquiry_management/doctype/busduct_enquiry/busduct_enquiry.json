@@ -49,13 +49,7 @@
   "rating_summary",
   "estimated_value",
   "column_11",
-  "sandwich_busduct",
-  "resin_cast_busduct",
-  "combined_busduct",
-  "column_12",
-  "lighting_bus_trunking",
-  "busbars",
-  "other_products",
+  "busduct_types",
   "section_13",
   "technical_requirements",
   "tab_14",
@@ -402,44 +396,11 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "sandwich_busduct",
-   "fieldtype": "Check",
-   "label": "Sandwich Busduct",
-   "read_only": 1
-  },
-  {
-   "fieldname": "resin_cast_busduct",
-   "fieldtype": "Check",
-   "label": "Resin Cast Busduct",
-   "read_only": 1
-  },
-  {
-   "fieldname": "combined_busduct",
-   "fieldtype": "Check",
-   "label": "Combined Busduct",
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_12",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "lighting_bus_trunking",
-   "fieldtype": "Check",
-   "label": "Lighting Bus Trunking",
-   "read_only": 1
-  },
-  {
-   "fieldname": "busbars",
-   "fieldtype": "Check",
-   "label": "Busbars",
-   "read_only": 1
-  },
-  {
-   "fieldname": "other_products",
-   "fieldtype": "Check",
-   "label": "Others",
-   "read_only": 1
+   "fieldname": "busduct_types",
+   "fieldtype": "Small Text",
+   "label": "Busduct Types",
+   "read_only": 1,
+   "description": "Busduct types on the scope lines (set the type on each line)"
   },
   {
    "fieldname": "section_13",
@@ -780,7 +741,7 @@
    "link_fieldname": "busduct_enquiry"
   }
  ],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-17 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry",

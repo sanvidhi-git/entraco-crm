@@ -48,8 +48,9 @@ class OrderAcknowledgement(Document):
 
 	def set_items_from_quotation(self):
 		for row in frappe.get_all("Quotation Item", filters={"parent": self.quotation},
-				fields=["item_code", "description", "qty", "uom"], order_by="idx"):
-			self.append("items", {"item_code": row.item_code, "description": row.description, "qty": row.qty, "uom": row.uom})
+				fields=["busduct_type", "item_code", "description", "qty", "uom"], order_by="idx"):
+			self.append("items", {"busduct_type": row.busduct_type, "item_code": row.item_code, "description": row.description,
+				"qty": row.qty, "uom": row.uom})
 
 	def before_submit(self):
 		missing = [self.meta.get_label(f) for f in REVIEW_POINTS if not cint(self.get(f))]

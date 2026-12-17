@@ -1,0 +1,117 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "busduct_type_name",
+  "register_column",
+  "column_1",
+  "enabled",
+  "section_2",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "busduct_type_name",
+   "fieldtype": "Data",
+   "label": "Busduct Type",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "register_column",
+   "fieldtype": "Select",
+   "label": "Enquiry Register Column",
+   "options": "Sandwich Busduct\nResin Cast Busduct\nCombined Busduct\nLighting Bus Trunking\nBusbars\nOthers",
+   "default": "Others",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Column of the F-SALES-01 Enquiry Register this type is shown under"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-17 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Busduct Type",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CRM Design Engineer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "busduct_type_name",
+ "sort_order": "ASC",
+ "states": [],
+ "autoname": "field:busduct_type_name",
+ "naming_rule": "By fieldname",
+ "allow_rename": 1,
+ "quick_entry": 1,
+ "track_changes": 1,
+ "allow_import": 1
+}

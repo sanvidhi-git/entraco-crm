@@ -35,11 +35,17 @@ def get_data(f):
 		return []
 	items = frappe.get_all("Busduct Enquiry Item", filters={"parent": ("in", [r.name for r in rows]), "parenttype": "Busduct Enquiry"},
 		fields=["parent", "product_type", "rating_amp", "quantity", "uom"], order_by="idx")
+	register_column = dict(frappe.get_all("Busduct Type", fields=["name", "register_column"], as_list=True))
 	scope = {}
 	for it in items:
-		key = next((k for label, k in PRODUCT_COLUMNS if label == it.product_type), "others")
+		column = register_column.get(it.product_type) or "Others"
+		key = next((k for label, k in PRODUCT_COLUMNS if label == column), "others")
+		if column == "Others" and it.product_type and it.product_type != "Others":
+			key_text = f"{it.product_type} "
+		else:
+			key_text = ""
 		text = f"{it.rating_amp or ''}{'A' if it.rating_amp else ''}{' x ' if it.rating_amp and it.quantity else ''}{flt(it.quantity):g}{' ' + (it.uom or '') if it.quantity else ''}"
-		scope.setdefault(it.parent, {}).setdefault(key, []).append(text.strip())
+		scope.setdefault(it.parent, {}).setdefault(key, []).append((key_text + text).strip())
 	data = []
 	for r in rows:
 		line = {

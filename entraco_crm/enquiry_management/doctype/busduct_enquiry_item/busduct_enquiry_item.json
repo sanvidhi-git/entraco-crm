@@ -25,9 +25,9 @@
  "fields": [
   {
    "fieldname": "product_type",
-   "fieldtype": "Select",
-   "label": "Product",
-   "options": "Sandwich Busduct\nResin Cast Busduct\nCombined Busduct\nLighting Bus Trunking\nBusbars\nIsolated Phase Busduct\nTap-off Box\nOthers",
+   "fieldtype": "Link",
+   "label": "Busduct Type",
+   "options": "Busduct Type",
    "reqd": 1,
    "in_list_view": 1,
    "columns": 2
@@ -140,7 +140,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 20:00:00.000000",
+ "modified": "2026-12-17 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry Item",

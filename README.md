@@ -65,7 +65,7 @@ prices a busduct line from its content of every indexed material (BRD chapter 5)
 | Module | Owns |
 |--------|------|
 | Entraco CRM | Busduct Project, Consultant, Market Sector, Sales Office, Price Index, Price Index Rate, PV Formula, Entraco CRM Settings; index pricing logic; home workspace, dock |
-| Enquiry Management | Busduct Enquiry (+ items, follow-ups), Busduct Data Sheet; 5 registers; quotation and data-sheet prints |
+| Enquiry Management | Busduct Enquiry (+ items, follow-ups), Busduct Data Sheet, Busduct Type; 5 registers; quotation and data-sheet prints |
 | Order Booking | Order Acknowledgement (+ items); PO Register, Client List, Price Variation Statement, Open Order Material Exposure; acknowledgement print |
 
 Standard ERPNext doctypes used: Customer, Contact, Address, Quotation, Sales Order, Item, Competitor,
@@ -101,7 +101,7 @@ Kolkata / Thane / Nashik HO, 8 lost-order reasons) are created on install and ca
 bench --site <test-site> execute entraco_crm.tests.scenario_enquiry_to_order.run
 ```
 
-The scenario (37 checks) registers a client project, enquiries from a contractor and an OEM for it, the
+The scenario (38 checks) registers a client project, enquiries from a contractor and an OEM for it, the
 duplicate check, clearance, data sheet, customer creation, index rates, an index-linked quotation on copper, steel,
 epoxy and tin (price, floor block and approval, missing-rate block, per-material stale-rate block and refresh), revision, follow-up reminder, a lost order, order
 acknowledgement with contract review and material basis, the sales-order block, the sales order with the basis

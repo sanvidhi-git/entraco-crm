@@ -15,13 +15,6 @@ from frappe.utils import add_days, cint, date_diff, flt, getdate, nowdate
 from entraco_crm.utils.settings import crm_settings
 
 CLOSED_STATUSES = ("Order Received", "Lost", "Regretted", "Cancelled")
-PRODUCT_FLAGS = {
-	"Sandwich Busduct": "sandwich_busduct",
-	"Resin Cast Busduct": "resin_cast_busduct",
-	"Combined Busduct": "combined_busduct",
-	"Lighting Bus Trunking": "lighting_bus_trunking",
-	"Busbars": "busbars",
-}
 
 
 class BusductEnquiry(Document):
@@ -58,7 +51,7 @@ class BusductEnquiry(Document):
 
 	def calculate_scope(self):
 		total_mtr, value, ratings = 0.0, 0.0, []
-		flags = dict.fromkeys(list(PRODUCT_FLAGS.values()) + ["other_products"], 0)
+		types = []
 		for row in self.items:
 			row.currency = self.currency
 			row.estimated_amount = flt(row.quantity) * flt(row.estimated_rate)
@@ -67,11 +60,12 @@ class BusductEnquiry(Document):
 				total_mtr += flt(row.quantity)
 			if row.rating_amp and f"{row.rating_amp}A" not in ratings:
 				ratings.append(f"{row.rating_amp}A")
-			flags[PRODUCT_FLAGS.get(row.product_type, "other_products")] = 1
+			if row.product_type and row.product_type not in types:
+				types.append(row.product_type)
 		self.total_qty_mtr = total_mtr
 		self.estimated_value = value
 		self.rating_summary = ", ".join(ratings)[:140]
-		self.update(flags)
+		self.busduct_types = ", ".join(types)
 
 	def set_follow_up(self):
 		if self.follow_ups:

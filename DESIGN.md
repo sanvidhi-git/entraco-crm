@@ -96,6 +96,17 @@ v16 has two desk navigations. This app ships for both:
 * Purchase-side variance against the index (PUR-03) and per-variant material content from the BOM (SAL-02,
   calculated) come with the buying and BOM work.
 
+## 7a. Busduct type per line
+
+* One enquiry can hold several busduct types, so the type is a Link to the **Busduct Type** master on each
+  enquiry line (users add new types from the dropdown), not checkboxes on the enquiry. The enquiry keeps a
+  read-only *Busduct Types* summary. The type is copied to the data sheet, quotation, order acknowledgement and
+  sales order lines (`busduct_type`).
+* The F-SALES-01 register keeps its fixed columns; each Busduct Type names the register column it falls under.
+* Patch `v1.busduct_type_per_line` seeds types from the values in use and back-fills the summary and the lines of
+  existing quotations, acknowledgements and sales orders.
+* A line's conductor (copper or aluminium) replaces the item's conductor metals in its index content.
+
 ## 8. Not in this phase (BRD references)
 
 * Design-input task with SLD / BOQ to the Kerala team beyond the clearance to-do (CRM-06 / CRM-C02).

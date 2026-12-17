@@ -12,6 +12,7 @@ frappe.ui.form.on("Quotation", {
 		}));
 		frm.set_query("material", "material_content", () => ({ filters: { enabled: 1, index_type: "Material Rate" } }));
 		frm.set_query("pv_formula", () => ({ filters: { enabled: 1 } }));
+		frm.set_query("busduct_type", "items", () => ({ filters: { enabled: 1 } }));
 	},
 	refresh(frm) {
 		if (frm.doc.docstatus === 1 && frm.doc.busduct_enquiry && ["Open", "Replied", "Partially Ordered"].includes(frm.doc.status)) {

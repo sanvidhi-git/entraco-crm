@@ -37,6 +37,8 @@ def run():
 			"configuration": "3P+N+E", "quantity": 160, "uom": "Mtr", "estimated_rate": 54000, "metal_kg_per_unit": 38,
 			"conversion_value_per_unit": 18000},
 		{"product_type": "Tap-off Box", "rating_amp": 400, "quantity": 16, "uom": "Nos", "estimated_rate": 38000},
+		{"product_type": "Resin Cast Busduct", "rating_amp": 2500, "conductor": "Aluminium", "ip_rating": "IP68", "quantity": 40,
+			"uom": "Mtr", "metal_kg_per_unit": 14, "conversion_value_per_unit": 16000},
 	])
 	e2 = enquiry("Vertex Panels", "OEM / Panel Builder", [
 		{"product_type": "Sandwich Busduct", "rating_amp": 4000, "conductor": "Copper", "quantity": 150, "uom": "Mtr"},

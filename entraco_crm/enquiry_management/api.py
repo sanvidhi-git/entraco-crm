@@ -180,6 +180,7 @@ def make_quotation(enquiry):
 			"qty": flt(row.quantity) or 1,
 			"rate": flt(row.estimated_rate),
 			"description": _line_description(row),
+			"busduct_type": row.product_type,
 			"busduct_rating": f"{row.rating_amp} A" if row.rating_amp else None,
 		}
 		kg = flt(row.metal_kg_per_unit)
@@ -189,8 +190,12 @@ def make_quotation(enquiry):
 			# index-linked line: priced from the dated index rates of its materials + conversion value (BRD SAL-03);
 			# the enquiry's conductor kg overrides the item's conductor content
 			key = frappe.generate_hash(length=10)
-			content = [(row.conductor, kg)] if kg and row.conductor else []
-			content += [(t.material, t.qty_per_unit) for t in template if not (content and t.material == row.conductor)]
+			# the line's conductor replaces the item's conductor metals: an aluminium line never carries the item's copper
+			conductors = set(frappe.get_all("Price Index", filters={"material_group": "Conductor Metal"}, pluck="name"))
+			if not kg:
+				kg = sum(flt(t.qty_per_unit) for t in template if t.material == row.conductor)
+			content = [(row.conductor, kg)] if kg else []
+			content += [(t.material, t.qty_per_unit) for t in template if t.material not in conductors]
 			line.update(metal_linked=1, line_key=key, conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0)
 			for material, qty in content:
 				q.append("material_content", {"line_key": key, "material": material, "qty_per_unit": flt(qty)})

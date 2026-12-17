@@ -89,6 +89,26 @@ def _metal_item(after, locked):
 	]
 
 
+# busduct types (Enquiry Register column); Entraco adds more from the enquiry line
+BUSDUCT_TYPES = [
+	("Sandwich Busduct", "Sandwich Busduct"), ("Resin Cast Busduct", "Resin Cast Busduct"), ("Combined Busduct", "Combined Busduct"),
+	("Lighting Bus Trunking", "Lighting Bus Trunking"), ("Busbars", "Busbars"), ("Isolated Phase Busduct", "Others"),
+	("Tap-off Box", "Others"), ("Others", "Others"),
+]
+
+
+def seed_busduct_types():
+	"""The fixed product options of the first version become Busduct Type records, with any other value already used."""
+	used = set()
+	for doctype in ("Busduct Enquiry Item", "Busduct Data Sheet"):
+		if frappe.db.table_exists(doctype) and frappe.db.has_column(doctype, "product_type"):
+			used |= {v for v in frappe.get_all(doctype, distinct=True, pluck="product_type") if v}
+	for name, column in BUSDUCT_TYPES + [(v, "Others") for v in sorted(used)]:
+		if not frappe.db.exists("Busduct Type", name):
+			frappe.get_doc({"doctype": "Busduct Type", "busduct_type_name": name, "register_column": column,
+				"enabled": 1}).insert(ignore_permissions=True)
+
+
 # fields of the copper / aluminium-only version, removed on migrate
 OBSOLETE_FIELDS = {
 	"Quotation": ["copper_rate", "aluminium_rate", "total_copper_kg", "total_aluminium_kg"],
@@ -165,7 +185,9 @@ CUSTOM_FIELDS = {
 			"insert_after": "floor_approved_by", "read_only": 1, "no_copy": 1, "hidden": 1},
 	],
 	"Quotation Item": [
-		{"fieldname": "busduct_rating", "fieldtype": "Data", "label": "Type / Rating", "insert_after": "item_name"},
+		{"fieldname": "busduct_type", "fieldtype": "Link", "label": "Busduct Type", "options": "Busduct Type", "insert_after": "item_name",
+			"in_standard_filter": 1, "in_list_view": 1, "columns": 2},
+		{"fieldname": "busduct_rating", "fieldtype": "Data", "label": "Type / Rating", "insert_after": "busduct_type"},
 		{"fieldname": "dimensions", "fieldtype": "Data", "label": "Dimensions", "insert_after": "busduct_rating"},
 		*_metal_item("dimensions", locked=0),
 	],
@@ -184,7 +206,9 @@ CUSTOM_FIELDS = {
 		*_metal_header("job_no", locked=True),
 	],
 	"Sales Order Item": [
-		{"fieldname": "busduct_rating", "fieldtype": "Data", "label": "Type / Rating", "insert_after": "item_name", "read_only": 1},
+		{"fieldname": "busduct_type", "fieldtype": "Link", "label": "Busduct Type", "options": "Busduct Type", "insert_after": "item_name",
+			"in_standard_filter": 1, "in_list_view": 1, "columns": 2},
+		{"fieldname": "busduct_rating", "fieldtype": "Data", "label": "Type / Rating", "insert_after": "busduct_type", "read_only": 1},
 		*_metal_item("busduct_rating", locked=1),
 	],
 	"Item": [
@@ -260,6 +284,7 @@ def grant_standard_permissions():
 
 
 def seed_masters():
+	seed_busduct_types()
 	for sector in SECTORS:
 		if not frappe.db.exists("Market Sector", sector):
 			frappe.get_doc({"doctype": "Market Sector", "sector_name": sector}).insert(ignore_permissions=True)
