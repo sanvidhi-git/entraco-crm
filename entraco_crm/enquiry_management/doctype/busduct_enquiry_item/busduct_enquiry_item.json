@@ -17,6 +17,7 @@
   "estimated_rate",
   "estimated_amount",
   "metal_kg_per_unit",
+  "bom",
   "conversion_value_per_unit",
   "currency",
   "section_2",
@@ -116,6 +117,13 @@
    "description": "Conductor content per unit for index-linked pricing; other materials come from the item"
   },
   {
+   "fieldname": "bom",
+   "fieldtype": "Link",
+   "label": "BOM (material content)",
+   "options": "BOM",
+   "description": "Standard BOM of this rating / conductor: its raw materials give the index content per unit on the quotation"
+  },
+  {
    "fieldname": "conversion_value_per_unit",
    "fieldtype": "Currency",
    "label": "Conversion Value / Unit",
@@ -140,7 +148,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 09:00:00.000000",
+ "modified": "2026-12-17 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry Item",

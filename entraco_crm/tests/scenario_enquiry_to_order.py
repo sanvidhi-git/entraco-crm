@@ -684,6 +684,7 @@ def run():
 				filters={"is_group": 0}, pluck="name")[0], "stock_uom": "Kg", "is_stock_item": 1, "purchase_price_index": index,
 				"index_uom_factor": 1}).insert()
 			items[index] = code
+		X.rm = items
 		po = frappe.get_doc({"doctype": "Purchase Order", "supplier": supplier, "company": company, "transaction_date": nowdate(),
 			"schedule_date": add_days(nowdate(), 7), "items": [
 				{"item_code": items["Copper"], "qty": 1000, "rate": 1000, "schedule_date": add_days(nowdate(), 7)},
@@ -706,6 +707,46 @@ def run():
 
 	check("6.9 purchase-side variance: purchase order lines of index-mapped raw materials against the index on the PO date",
 		purchase_variance)
+
+	def content_from_bom():
+		from entraco_crm.entraco_crm.bom_content import load_content_from_bom
+
+		group = frappe.get_all("Item Group", filters={"is_group": 0}, pluck="name")[0]
+		for code, uom, index in ((f"EPOXY-{TAG}", "Kg", "Epoxy Powder Coating"), (f"BOLT-{TAG}", "Nos", None),
+				(f"BD-4000-CU-{TAG}", "Nos", None)):
+			frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": code, "item_group": group, "stock_uom": uom,
+				"is_stock_item": 1, "purchase_price_index": index}).insert()
+		# a standard BOM for 10 m of 4000 A Cu sandwich busduct
+		bom = frappe.get_doc({"doctype": "BOM", "item": f"BD-4000-CU-{TAG}", "company": company, "quantity": 10,
+			"rm_cost_as_per": "Valuation Rate", "items": [
+				{"item_code": X.rm["Copper"], "qty": 400, "rate": 960}, {"item_code": X.rm["Steel - CRCA Sheet"], "qty": 120, "rate": 86},
+				{"item_code": f"EPOXY-{TAG}", "qty": 5, "rate": 400}, {"item_code": f"BOLT-{TAG}", "qty": 40, "rate": 10}]})
+		bom.insert()
+		bom.submit()
+		expected = {"Copper": 40, "Steel - CRCA Sheet": 12, "Epoxy Powder Coating": 0.5}
+		frappe.set_user(SALES_USER)
+		d = enquiry(f"Metro Rail EPC {TAG}", "EPC / MEP Contractor", [
+			{"product_type": "Sandwich Busduct", "rating_amp": 4000, "conductor": "Copper", "quantity": 60, "uom": "Mtr",
+				"bom": bom.name, "conversion_value_per_unit": 18000},
+			{"product_type": "Sandwich Busduct", "rating_amp": 4000, "conductor": "Copper", "quantity": 30, "uom": "Mtr",
+				"metal_kg_per_unit": 38, "conversion_value_per_unit": 18000},
+		], mep_contractor="", clearance_required=0)
+		create_customer(d.name)
+		q = frappe.get_doc("Quotation", make_quotation(d.name))
+		per_line = {}
+		for c in q.material_content:
+			per_line.setdefault(c.line_no, {})[c.material] = flt(c.qty_per_unit)
+		ok(per_line[1] == expected and q.items[0].content_bom == bom.name, f"line 1 from the BOM: {per_line[1]}")
+		ok(per_line[2] == CONTENT, f"line 2 from the enquiry kg and the item: {per_line[2]}")
+		load_content_from_bom(q.name, 2, bom.name)
+		q.reload()
+		line2 = {c.material: flt(c.qty_per_unit) for c in q.material_content if c.line_no == 2}
+		ok(line2 == expected and flt(q.items[1].rate) == flt(q.items[0].rate), f"line 2 loaded from the BOM: {line2}")
+		frappe.delete_doc("Quotation", q.name)
+		return (f"{bom.name} (10 m: Cu strip 400 kg, CRCA 120 kg, epoxy 5 kg, bolts 40 Nos) gives per metre Cu 40, CRCA 12, "
+			"epoxy 0.5; bolts are not indexed and left out")
+
+	check("6.10 material content of a quotation line from a standard BOM (raw materials summed by price index)", content_from_bom)
 
 	# ---------------------------------------------------------------- 7. registers
 	def reports():

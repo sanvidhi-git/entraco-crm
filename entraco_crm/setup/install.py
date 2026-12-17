@@ -78,8 +78,13 @@ def _metal_item(after, locked):
 			"in_list_view": 0},
 		{"fieldname": "conversion_value_per_unit", "fieldtype": "Currency", "label": "Conversion Value / Unit", "options": "currency",
 			"insert_after": "metal_linked", "depends_on": "metal_linked", "read_only": locked},
+		{"fieldname": "content_bom", "fieldtype": "Link", "label": "Material Content from BOM", "options": "BOM",
+			"insert_after": "conversion_value_per_unit", "depends_on": "metal_linked", "read_only": locked,
+			"description": "" if locked else "Raw materials of this BOM, summed by price index, give the line's content per unit"},
+		{"fieldname": "content_bom_loaded", "fieldtype": "Data", "label": "Content Loaded from BOM", "insert_after": "content_bom",
+			"read_only": 1, "hidden": 1, "no_copy": 0},
 		{"fieldname": "metal_cost_per_unit", "fieldtype": "Currency", "label": "Indexed Material Cost / Unit", "options": "currency",
-			"insert_after": "conversion_value_per_unit", "depends_on": "metal_linked", "read_only": 1},
+			"insert_after": "content_bom_loaded", "depends_on": "metal_linked", "read_only": 1},
 		{"fieldname": "floor_rate", "fieldtype": "Currency", "label": "Floor Rate", "options": "currency",
 			"insert_after": "metal_cost_per_unit", "depends_on": "metal_linked", "read_only": 1},
 		{"fieldname": "metal_value", "fieldtype": "Currency", "label": "Indexed Material Value", "options": "currency",
@@ -283,6 +288,8 @@ STANDARD_PERMISSIONS = {
 	"Customer": {"CRM Design Engineer": ("read",)},
 	"Quotation": {"CRM Design Engineer": ("read",)},
 	"Item": {"CRM Design Engineer": ("read",)},
+	# standard BOMs give the material content of quotation lines
+	"BOM": {"Sales User": ("read",), "Sales Manager": ("read",), "CRM Design Engineer": ("read",)},
 }
 
 

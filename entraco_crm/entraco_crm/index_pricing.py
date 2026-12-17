@@ -133,18 +133,21 @@ def build_content(doc):
 		# a row added by hand names its line by number
 		if not c.line_key and cint(c.line_no) in by_idx:
 			c.line_key = by_idx[cint(c.line_no)].line_key
-	content = [c for c in doc.get("material_content") or [] if c.line_key in keys and c.material]
+	# a BOM chosen (or changed) on a line replaces that line's content
+	reload = {r.line_key for r in rows if r.get("content_bom") and r.content_bom != r.get("content_bom_loaded")}
+	content = [c for c in doc.get("material_content") or [] if c.line_key in keys and c.material and c.line_key not in reload]
 	have = {c.line_key for c in content}
 	for row in rows:
 		if row.line_key in have:
 			continue
-		template = frappe.get_all("Item Index Material", filters={"parent": row.item_code, "parenttype": "Item"},
-			fields=["material", "qty_per_unit"], order_by="idx") if row.item_code else []
+		template = line_template(row)
 		if not template:
-			frappe.throw(_("Row {0} ({1}) is index-linked but has no material content. Add it in Indexed Material Content, "
-				"or set Index Materials on the item.").format(row.idx, row.item_code), title=_("Material Content Missing"))
+			frappe.throw(_("Row {0} ({1}) is index-linked but has no material content. Choose a BOM for the line, add it in "
+				"Indexed Material Content, or set Index Materials on the item.").format(row.idx, row.item_code),
+				title=_("Material Content Missing"))
 		for t in template:
 			content.append(frappe._dict(line_key=row.line_key, material=t.material, qty_per_unit=t.qty_per_unit))
+		row.content_bom_loaded = row.get("content_bom")
 	not_rates = {c.material for c in content
 		if frappe.get_cached_value("Price Index", c.material, "index_type") != "Material Rate"}
 	if not_rates:
@@ -155,6 +158,26 @@ def build_content(doc):
 		line = keys[c.line_key]
 		doc.append("material_content", {"line_key": c.line_key, "line_no": line.idx, "item_code": line.item_code,
 			"material": c.material, "qty_per_unit": flt(c.qty_per_unit)})
+
+
+def line_template(row):
+	"""Content per unit of a line with none: the line's BOM, else the item's Index Materials, else the item's default BOM."""
+	from entraco_crm.entraco_crm.bom_content import bom_content
+
+	if row.get("content_bom"):
+		content, _unmapped = bom_content(row.content_bom)
+		return [frappe._dict(material=m, qty_per_unit=q) for m, q in content.items()]
+	if not row.item_code:
+		return []
+	template = frappe.get_all("Item Index Material", filters={"parent": row.item_code, "parenttype": "Item"},
+		fields=["material", "qty_per_unit"], order_by="idx")
+	if template:
+		return template
+	default_bom = frappe.db.get_value("Item", row.item_code, "default_bom")
+	if default_bom:
+		row.content_bom = default_bom
+		return line_template(row)
+	return []
 
 
 def build_basis(doc, refresh=False):
@@ -283,7 +306,7 @@ def refresh_index_rates(quotation):
 
 @frappe.whitelist()
 def reload_content_from_items(quotation):
-	"""Replace the material content of every index-linked line with its Item's Index Materials."""
+	"""Replace the material content of every index-linked line from its BOM or its Item's Index Materials."""
 	doc = frappe.get_doc("Quotation", quotation)
 	doc.check_permission("write")
 	if doc.docstatus != 0:

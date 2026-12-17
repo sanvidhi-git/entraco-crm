@@ -93,7 +93,13 @@ v16 has two desk navigations. This app ships for both:
 * Fieldnames keep the `metal_` prefix of the first copper / aluminium-only version (for example `metal_linked`,
   `metal_rate_date`), with labels that read "index". Fields that version had and this one does not are removed on
   migrate.
-* Per-variant material content from the BOM (SAL-02, calculated) comes with the BOM work.
+* Material content from a BOM (SAL-02, calculated): a quotation line (or the enquiry line it is made from) can name
+  a standard BOM (*Material Content from BOM*). The BOM is exploded; each raw material mapped to a Price Index on
+  its Item (Purchase Price Index x index units per stock unit), or carrying its own Index Materials, adds to that
+  index; the sum divided by the BOM quantity is the content per unit. Unmapped raw materials (fasteners) are left
+  out and listed. Order of use for a line with no content: its BOM, the item's Index Materials, the item's default
+  BOM. Changing the BOM on a line reloads its content; *Index Pricing > Load Material Content from BOM* sets it
+  for one line with a preview. An enquiry line's conductor kg, if entered, replaces the BOM's conductor.
 
 ## 7a. Busduct type per line
 

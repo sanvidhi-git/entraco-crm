@@ -8,6 +8,7 @@ frappe.ui.form.on("Busduct Enquiry", {
 		frm.set_query("busduct_project", () => ({}));
 		frm.set_query("item_code", "items", () => ({ filters: { disabled: 0, is_sales_item: 1 } }));
 		frm.set_query("product_type", "items", () => ({ filters: { enabled: 1 } }));
+		frm.set_query("bom", "items", () => ({ filters: { is_active: 1, docstatus: 1 } }));
 		frm.set_query("quotation", () => ({ filters: { busduct_enquiry: frm.doc.name } }));
 	},
 

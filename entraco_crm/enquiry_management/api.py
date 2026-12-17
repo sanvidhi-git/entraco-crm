@@ -189,7 +189,21 @@ def make_quotation(enquiry):
 		kg = flt(row.metal_kg_per_unit)
 		template = frappe.get_all("Item Index Material", filters={"parent": item_code, "parenttype": "Item"},
 			fields=["material", "qty_per_unit"], order_by="idx")
-		if row.conductor and (kg or template):
+		if row.get("bom"):
+			# a standard BOM gives the content; the enquiry's conductor kg, if given, replaces the BOM's conductor
+			from entraco_crm.entraco_crm.bom_content import bom_content
+
+			bom, _unmapped = bom_content(row.bom)
+			conductors = set(frappe.get_all("Price Index", filters={"material_group": "Conductor Metal"}, pluck="name"))
+			content = [(m, q) for m, q in bom.items() if not (kg and m in conductors)]
+			if kg and row.conductor:
+				content.insert(0, (row.conductor, kg))
+			key = frappe.generate_hash(length=10)
+			line.update(metal_linked=1, line_key=key, conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0,
+				price_list_rate=0, content_bom=row.bom, content_bom_loaded=row.bom)
+			for material, qty in content:
+				q.append("material_content", {"line_key": key, "material": material, "qty_per_unit": flt(qty)})
+		elif row.conductor and (kg or template):
 			# index-linked line: priced from the dated index rates of its materials + conversion value (BRD SAL-03);
 			# the enquiry's conductor kg overrides the item's conductor content
 			key = frappe.generate_hash(length=10)

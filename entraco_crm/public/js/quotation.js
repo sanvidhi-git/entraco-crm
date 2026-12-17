@@ -13,6 +13,7 @@ frappe.ui.form.on("Quotation", {
 		frm.set_query("material", "material_content", () => ({ filters: { enabled: 1, index_type: "Material Rate" } }));
 		frm.set_query("pv_formula", () => ({ filters: { enabled: 1 } }));
 		frm.set_query("busduct_type", "items", () => ({ filters: { enabled: 1 } }));
+		frm.set_query("content_bom", "items", () => ({ filters: { is_active: 1, docstatus: 1 } }));
 	},
 	refresh(frm) {
 		if (window.entraco_crm && entraco_crm.add_send_button && frm.doc.docstatus === 1) entraco_crm.add_send_button(frm);
@@ -28,6 +29,7 @@ frappe.ui.form.on("Quotation", {
 
 		const call = (method, args) => frappe.call({ method: `${PRICING}.${method}`, args, freeze: true, callback: () => frm.reload_doc() });
 		frm.add_custom_button(__("Refresh Index Rates"), () => call("refresh_index_rates", { quotation: frm.doc.name }), __("Index Pricing"));
+		frm.add_custom_button(__("Load Material Content from BOM"), () => bom_dialog(frm), __("Index Pricing"));
 		frm.add_custom_button(__("Reload Material Content from Items"), () => {
 			frappe.confirm(__("Replace the material content of all index-linked lines with the items' Index Materials?"),
 				() => call("reload_content_from_items", { quotation: frm.doc.name }));
@@ -93,4 +95,37 @@ function discount_approval(frm) {
 		}
 		frm.dashboard.add_comment(__("Discount of {0}% needs approval before submit (your limit: {1}%).", [pct, lim.limit]), "orange", true);
 	});
+}
+
+// material content of an index-linked line from a standard BOM (raw materials summed by price index)
+function bom_dialog(frm) {
+	const lines = (frm.doc.items || []).filter((r) => r.metal_linked);
+	const d = new frappe.ui.Dialog({
+		title: __("Load Material Content from BOM"),
+		fields: [
+			{ fieldname: "line_no", fieldtype: "Select", label: __("Line"), reqd: 1,
+				options: lines.map((r) => ({ value: String(r.idx), label: `${r.idx}: ${r.busduct_type || ""} ${r.busduct_rating || ""} ${r.item_code}` })),
+				default: lines.length ? String(lines[0].idx) : null },
+			{ fieldname: "bom", fieldtype: "Link", options: "BOM", label: __("BOM"), reqd: 1,
+				get_query: () => ({ filters: { is_active: 1, docstatus: 1 } }),
+				onchange() {
+					const bom = d.get_value("bom");
+					if (!bom) return;
+					frappe.call({ method: "entraco_crm.entraco_crm.bom_content.get_bom_content", args: { bom } }).then((r) => {
+						const m = r.message || {};
+						const rows = Object.entries(m.content || {}).map(([k, v]) => `<tr><td>${frappe.utils.escape_html(k)}</td><td class="text-right">${format_number(v, null, 3)}</td></tr>`).join("");
+						const miss = (m.unmapped || []).length ? `<div class="text-muted small mt-2">${__("Not mapped to an index (left out)")}: ${frappe.utils.escape_html(m.unmapped.join(", "))}</div>` : "";
+						d.fields_dict.preview.$wrapper.html(`<table class="table table-sm small"><thead><tr><th>${__("Material")}</th><th class="text-right">${__("Qty per unit")}</th></tr></thead><tbody>${rows}</tbody></table>${miss}`);
+					});
+				} },
+			{ fieldname: "preview", fieldtype: "HTML" },
+		],
+		primary_action_label: __("Load"),
+		primary_action(v) {
+			d.hide();
+			frappe.call({ method: "entraco_crm.entraco_crm.bom_content.load_content_from_bom",
+				args: { quotation: frm.doc.name, line_no: v.line_no, bom: v.bom }, freeze: true, callback: () => frm.reload_doc() });
+		},
+	});
+	d.show();
 }

@@ -106,14 +106,14 @@ raw materials to a *Purchase Price Index* on the Item for the purchase-variance 
 bench --site <test-site> execute entraco_crm.tests.scenario_enquiry_to_order.run
 ```
 
-The scenario (49 checks) registers a client project, enquiries from a contractor and an OEM for it, the
+The scenario (50 checks) registers a client project, enquiries from a contractor and an OEM for it, the
 duplicate check, clearance through design input tasks (inputs from the enquiry's attachments, overdue reminder),
 data sheet, customer creation, index rates, an index-linked quotation on copper, steel,
 epoxy and tin (price, floor block and approval, missing-rate block, per-material stale-rate block and refresh), discount approval limits by role, revision, follow-up reminder, sending the quotation on WhatsApp
 from its template with a PDF link that opens without login, a lost order, order
 acknowledgement with contract review and material basis, the sales-order block, the sales order with the basis
 locked, a dispatch with its straight-index price variation and open-order exposure, an IEEMA-formula customer (base
-values frozen, PV with ceiling and threshold), purchase-side variance of raw materials against the index, all ten
+values frozen, PV with ceiling and threshold), purchase-side variance of raw materials against the index, material content from a standard BOM, all ten
 registers, the three print
 formats, and the reversal on cancelling the dispatch and order. It creates users and
 transactions: run it on a test site only.
