@@ -62,6 +62,8 @@
   "data_sheet",
   "section_16",
   "clearance_remarks",
+  "design_tasks_section",
+  "design_tasks_html",
   "section_17",
   "quotation",
   "quotation_revision",
@@ -473,6 +475,16 @@
    "no_copy": 1
   },
   {
+   "fieldname": "design_tasks_section",
+   "fieldtype": "Section Break",
+   "label": "Design Input Tasks"
+  },
+  {
+   "fieldname": "design_tasks_html",
+   "fieldtype": "HTML",
+   "label": "Design Input Tasks"
+  },
+  {
    "fieldname": "section_17",
    "fieldtype": "Section Break",
    "label": "Offer"
@@ -741,7 +753,7 @@
    "link_fieldname": "busduct_enquiry"
   }
  ],
- "modified": "2026-12-17 09:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry",

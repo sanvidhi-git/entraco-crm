@@ -162,6 +162,46 @@ PV_FORMULAS = [
 ]
 
 
+# discount approval limits (SAL-08), below the additional discount
+DISCOUNT_FIELDS = [
+	{"fieldname": "discount_approval_section", "fieldtype": "Section Break", "label": "Discount Approval",
+		"insert_after": "referral_sales_partner", "collapsible": 1, "collapsible_depends_on": "eval:doc.discount_approval_required"},
+	{"fieldname": "max_discount_pct", "fieldtype": "Percent", "label": "Highest Discount (%)", "insert_after": "discount_approval_section",
+		"read_only": 1, "no_copy": 1, "description": "Highest line discount on the list / index price, or the overall discount if higher"},
+	{"fieldname": "discount_approval_required", "fieldtype": "Check", "label": "Above Owner's Discount Limit",
+		"insert_after": "max_discount_pct", "read_only": 1, "no_copy": 1},
+	{"fieldname": "discount_approval_column", "fieldtype": "Column Break", "insert_after": "discount_approval_required"},
+	{"fieldname": "discount_approved_by", "fieldtype": "Link", "label": "Discount Approved By", "options": "User",
+		"insert_after": "discount_approval_column", "read_only": 1, "no_copy": 1},
+	{"fieldname": "discount_approved_pct", "fieldtype": "Percent", "label": "Approved Discount (%)", "insert_after": "discount_approved_by",
+		"read_only": 1, "no_copy": 1},
+	{"fieldname": "discount_approval_remarks", "fieldtype": "Small Text", "label": "Approval Remarks",
+		"insert_after": "discount_approved_pct", "read_only": 1, "no_copy": 1},
+]
+
+
+def _purchase_variance_fields():
+	"""Purchase-side variance against the index (PUR-03) on purchase order, receipt and invoice lines."""
+	dep = "eval:doc.price_index"
+	return [
+		{"fieldname": "index_variance_section", "fieldtype": "Section Break", "label": "Index Variance", "insert_after": "base_net_amount",
+			"collapsible": 1, "depends_on": dep},
+		{"fieldname": "price_index", "fieldtype": "Link", "label": "Price Index", "options": "Price Index",
+			"insert_after": "index_variance_section", "read_only": 1, "no_copy": 0},
+		{"fieldname": "index_rate", "fieldtype": "Currency", "label": "Index Rate / Stock Unit (company currency)",
+			"insert_after": "price_index", "read_only": 1, "depends_on": dep},
+		{"fieldname": "index_rate_date", "fieldtype": "Date", "label": "Index Rate Date", "insert_after": "index_rate", "read_only": 1,
+			"depends_on": dep},
+		{"fieldname": "index_variance_column", "fieldtype": "Column Break", "insert_after": "index_rate_date"},
+		{"fieldname": "purchase_rate_stock_uom", "fieldtype": "Currency", "label": "Purchase Rate / Stock Unit (company currency)",
+			"insert_after": "index_variance_column", "read_only": 1, "depends_on": dep},
+		{"fieldname": "index_variance_pct", "fieldtype": "Percent", "label": "Variance vs Index (%)",
+			"insert_after": "purchase_rate_stock_uom", "read_only": 1, "depends_on": dep},
+		{"fieldname": "index_variance_amount", "fieldtype": "Currency", "label": "Variance Amount (company currency)",
+			"insert_after": "index_variance_pct", "read_only": 1, "depends_on": dep},
+	]
+
+
 CUSTOM_FIELDS = {
 	"Quotation": [
 		{"fieldname": "busduct_section", "fieldtype": "Section Break", "label": "Busduct Enquiry", "insert_after": "order_type",
@@ -183,6 +223,7 @@ CUSTOM_FIELDS = {
 			"insert_after": "below_floor_rows", "read_only": 1, "no_copy": 1, "depends_on": "below_floor"},
 		{"fieldname": "floor_approved_value", "fieldtype": "Currency", "label": "Approved at Net Total", "options": "currency",
 			"insert_after": "floor_approved_by", "read_only": 1, "no_copy": 1, "hidden": 1},
+		*DISCOUNT_FIELDS,
 	],
 	"Quotation Item": [
 		{"fieldname": "busduct_type", "fieldtype": "Link", "label": "Busduct Type", "options": "Busduct Type", "insert_after": "item_name",
@@ -217,7 +258,16 @@ CUSTOM_FIELDS = {
 		{"fieldname": "index_materials", "fieldtype": "Table", "label": "Index Materials", "options": "Item Index Material",
 			"insert_after": "metal_section",
 			"description": "Metals and critical materials in one unit of this item. An index-linked quotation line is priced from these."},
+		{"fieldname": "purchase_price_index", "fieldtype": "Link", "label": "Purchase Price Index (raw material)", "options": "Price Index",
+			"insert_after": "index_materials",
+			"description": "For a bought-in raw material (copper strip, aluminium busbar, CRCA sheet, ...): purchase rates are compared with this index"},
+		{"fieldname": "index_uom_factor", "fieldtype": "Float", "label": "Index Units per Stock Unit", "insert_after": "purchase_price_index",
+			"default": "1", "depends_on": "purchase_price_index",
+			"description": "e.g. 1 when both are kg; 0.001 if the stock unit is kg and the index is per tonne"},
 	],
+	"Purchase Order Item": _purchase_variance_fields(),
+	"Purchase Receipt Item": _purchase_variance_fields(),
+	"Purchase Invoice Item": _purchase_variance_fields(),
 	"Customer": [
 		{"fieldname": "busduct_party_type", "fieldtype": "Select", "label": "Busduct Party Type",
 			"options": "\nEPC / MEP Contractor\nElectrical Contractor\nOEM / Panel Builder\nEnd Client\nConsultant\nTrader / Dealer\nOther",
@@ -238,6 +288,7 @@ STANDARD_PERMISSIONS = {
 
 def after_install():
 	setup()
+	seed_once()
 
 
 def after_migrate():
@@ -251,6 +302,9 @@ def setup():
 	grant_standard_permissions()
 	seed_masters()
 	seed_settings()
+	# this report adds its own total row (rates are averaged, not summed); a JSON sync keeps an earlier 1
+	if frappe.db.exists("Report", "Purchase Index Variance"):
+		frappe.db.set_value("Report", "Purchase Index Variance", "add_total_row", 0, update_modified=False)
 	frappe.db.commit()
 
 
@@ -316,7 +370,9 @@ def seed_masters():
 
 
 SETTINGS_DEFAULTS = {"default_pv_formula": "Straight Index - All Materials", "min_conversion_margin_pct": 15, "metal_rate_validity_days": 7, "duplicate_check": "Warn",
-	"require_order_acknowledgement": 1, "send_follow_up_reminders": 1, "submission_due_days": 7}
+	"require_order_acknowledgement": 1, "send_follow_up_reminders": 1, "submission_due_days": 7, "design_task_due_days": 3,
+	"purchase_variance_alert_pct": 3, "whatsapp_channel": "Click-to-chat Link", "default_country_code": "91",
+	"pdf_link_validity_days": 30}
 
 
 def seed_settings():
@@ -324,3 +380,60 @@ def seed_settings():
 	for field, value in SETTINGS_DEFAULTS.items():
 		if not frappe.db.exists("Singles", {"doctype": "Entraco CRM Settings", "field": field}):
 			frappe.db.set_single_value("Entraco CRM Settings", field, value)
+
+
+# starting discount limits (SAL-08); Entraco sets its own in Entraco CRM Settings
+DISCOUNT_LIMITS = [("Sales User", 5, "Sales executive"), ("Sales Manager", 10, "Sales head"),
+	("System Manager", 100, "Director / management")]
+
+SIGN = "\n\nRegards,\n{{ frappe.db.get_value('User', frappe.session.user, 'full_name') }}\nEntraco BKS Busduct Pvt. Ltd."
+MESSAGE_TEMPLATES = [
+	{"template_name": "Enquiry Acknowledgement", "reference_doctype": "Busduct Enquiry", "attach_print": 0,
+		"subject": "Your enquiry {{ doc.name }}: {{ doc.project_name or '' }}",
+		"message": "Dear {{ contact_name }},\n\nThank you for your enquiry for {{ doc.project_name or 'your project' }}"
+			"{% if doc.busduct_types %} ({{ doc.busduct_types }}){% endif %}. Our reference is {{ doc.name }}."
+			"{% if doc.submission_due_date %} We will send our offer by {{ frappe.format(doc.submission_due_date, 'Date') }}.{% endif %}" + SIGN},
+	{"template_name": "Quotation to Customer", "reference_doctype": "Quotation", "print_format": "Busduct Quotation",
+		"subject": "Quotation {{ doc.name }}{% if doc.quotation_revision %} Rev. {{ doc.quotation_revision }}{% endif %}: {{ doc.entraco_subject or '' }}",
+		"message": "Dear {{ contact_name }},\n\nPlease find our quotation {{ doc.name }}"
+			"{% if doc.quotation_revision %} (Rev. {{ doc.quotation_revision }}){% endif %} for {{ doc.entraco_subject or 'busduct' }}, "
+			"value {{ frappe.format(doc.grand_total, {'fieldtype': 'Currency', 'options': doc.currency}) }}"
+			"{% if doc.valid_till %}, valid till {{ frappe.format(doc.valid_till, 'Date') }}{% endif %}."
+			"{% if pdf_link %}\n\nPDF: {{ pdf_link }}{% endif %}" + SIGN},
+	{"template_name": "Order Acknowledgement to Customer", "reference_doctype": "Order Acknowledgement",
+		"print_format": "Order Acknowledgement",
+		"subject": "Order acknowledgement {{ doc.name }} for your PO {{ doc.po_no }}",
+		"message": "Dear {{ contact_name }},\n\nWe acknowledge your purchase order {{ doc.po_no }}"
+			"{% if doc.po_date %} dated {{ frappe.format(doc.po_date, 'Date') }}{% endif %}. Our job no. is {{ doc.job_no }}."
+			"{% if pdf_link %}\n\nOrder acknowledgement: {{ pdf_link }}{% endif %}" + SIGN},
+	{"template_name": "Sales Order Confirmation", "reference_doctype": "Sales Order",
+		"subject": "Order confirmation {{ doc.name }} (your PO {{ doc.po_no or '' }})",
+		"message": "Dear {{ contact_name }},\n\nYour order {{ doc.po_no or doc.name }} is booked as {{ doc.name }}"
+			"{% if doc.job_no %}, job no. {{ doc.job_no }}{% endif %}, delivery by {{ frappe.format(doc.delivery_date, 'Date') }}."
+			"{% if pdf_link %}\n\nOrder: {{ pdf_link }}{% endif %}" + SIGN},
+	{"template_name": "Design Input Request", "reference_doctype": "Design Input Task", "send_to": "Assigned Design Engineer",
+		"attach_print": 0, "subject": "Design input {{ doc.name }}: {{ doc.task_type }} for {{ doc.project_name or doc.busduct_enquiry }}",
+		"message": "Dear {{ contact_name }},\n\nPlease take up {{ doc.task_type }} for enquiry {{ doc.busduct_enquiry }} "
+			"({{ doc.customer_name or '' }}, {{ doc.project_name or '' }}) by {{ frappe.format(doc.required_by, 'Date') }}."
+			"{% if doc.scope_summary %}\nScope: {{ doc.scope_summary }}{% endif %}"
+			"\n\n{{ frappe.utils.get_url_to_form(doc.doctype, doc.name) }}" + SIGN},
+]
+
+
+def seed_once():
+	"""Starting discount limits and message templates. Run once (install and patch), so Entraco's own changes stay."""
+	s = frappe.get_single("Entraco CRM Settings")
+	if not s.get("discount_limits"):
+		for role, pct, remarks in DISCOUNT_LIMITS:
+			if frappe.db.exists("Role", role):
+				s.append("discount_limits", {"role": role, "max_discount_pct": pct, "remarks": remarks})
+		s.flags.ignore_mandatory = True
+		s.save(ignore_permissions=True)
+	for t in MESSAGE_TEMPLATES:
+		if not frappe.db.exists("CRM Message Template", t["template_name"]):
+			doc = frappe.get_doc({"doctype": "CRM Message Template", "channel": "Email and WhatsApp", "enabled": 1,
+				"attach_print": 1, "send_to": "Customer Contact", **t})
+			if doc.print_format and not frappe.db.exists("Print Format", doc.print_format):
+				doc.print_format = None
+			doc.insert(ignore_permissions=True)
+	frappe.db.commit()

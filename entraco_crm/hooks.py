@@ -10,6 +10,7 @@ required_apps = ["erpnext"]
 
 # ---------------------------------------------------------------- assets
 app_include_css = "/assets/entraco_crm/css/entraco_crm.css"
+app_include_js = "/assets/entraco_crm/js/crm_send.js"
 # module icons for the desk dock and the sidebar headers
 app_include_icons = ["/assets/entraco_crm/icons/entraco-module-icons.svg"]
 
@@ -35,6 +36,7 @@ after_migrate = "entraco_crm.setup.install.after_migrate"
 # ---------------------------------------------------------------- standard doctypes
 doctype_js = {
 	"Quotation": "public/js/quotation.js",
+	"Sales Order": "public/js/sales_order.js",
 }
 
 doc_events = {
@@ -43,8 +45,12 @@ doc_events = {
 		"validate": [
 			"entraco_crm.order_booking.api.quotation_validate",
 			"entraco_crm.entraco_crm.index_pricing.quotation_validate",
+			"entraco_crm.entraco_crm.discount_approval.quotation_validate",
 		],
-		"before_submit": "entraco_crm.entraco_crm.index_pricing.quotation_before_submit",
+		"before_submit": [
+			"entraco_crm.entraco_crm.index_pricing.quotation_before_submit",
+			"entraco_crm.entraco_crm.discount_approval.quotation_before_submit",
+		],
 		"on_submit": "entraco_crm.order_booking.api.quotation_changed",
 		"on_cancel": "entraco_crm.order_booking.api.quotation_changed",
 		"on_update_after_submit": "entraco_crm.order_booking.api.quotation_changed",
@@ -55,6 +61,10 @@ doc_events = {
 		"on_submit": "entraco_crm.order_booking.api.sales_order_on_submit",
 		"on_cancel": "entraco_crm.order_booking.api.sales_order_on_cancel",
 	},
+	# purchase-side variance against the index (PUR-03)
+	"Purchase Order": {"validate": "entraco_crm.entraco_crm.purchase_variance.set_index_variance"},
+	"Purchase Receipt": {"validate": "entraco_crm.entraco_crm.purchase_variance.set_index_variance"},
+	"Purchase Invoice": {"validate": "entraco_crm.entraco_crm.purchase_variance.set_index_variance"},
 }
 
 # ---------------------------------------------------------------- scheduler

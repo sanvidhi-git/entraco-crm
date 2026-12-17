@@ -93,8 +93,7 @@ v16 has two desk navigations. This app ships for both:
 * Fieldnames keep the `metal_` prefix of the first copper / aluminium-only version (for example `metal_linked`,
   `metal_rate_date`), with labels that read "index". Fields that version had and this one does not are removed on
   migrate.
-* Purchase-side variance against the index (PUR-03) and per-variant material content from the BOM (SAL-02,
-  calculated) come with the buying and BOM work.
+* Per-variant material content from the BOM (SAL-02, calculated) comes with the BOM work.
 
 ## 7a. Busduct type per line
 
@@ -107,9 +106,50 @@ v16 has two desk navigations. This app ships for both:
   existing quotations, acknowledgements and sales orders.
 * A line's conductor (copper or aluminium) replaces the item's conductor metals in its index content.
 
+## 7b. Design input tasks (CRM-06 / CRM-C02)
+
+* **Design Input Task** (DIT-YY-#####) is raised from the enquiry (*Create > Design Input Task*) to a design
+  engineer: task type (technical clearance, route survey, GA / layout drawing, data sheet, costing / BOM input,
+  type test, other), required-by date (Settings default, not later than the offer due date), priority and
+  instructions. The enquiry's attachments (SLD, BOQ, layout) are copied in as its input documents.
+* The engineer gets it as an assignment (to-do). Status: Open, In Progress, Awaiting Client Input, Completed
+  (needs a result), Cancelled. The enquiry's Clearance & Offer tab lists its tasks with status and overdue dates;
+  the daily job reminds the enquiry owner of overdue tasks.
+* *Forward for Technical Clearance* now raises a Technical Clearance task. Completing it as Cleared (or with
+  deviations) clears the enquiry; *Mark Technically Cleared* on the enquiry closes the task. A patch turns open
+  clearance requests into tasks. Settings can block quotation submit while design tasks are open.
+
+## 7c. Discount approval limits (SAL-08)
+
+* Entraco CRM Settings holds a table of roles and the highest discount each may give without approval (seeded:
+  Sales User 5%, Sales Manager 10%, System Manager 100%). Empty table = control off.
+* A quotation's discount is its highest line discount against the list / index price, or the overall discount
+  with any additional discount, whichever is higher (`max_discount_pct`). Lines made from an enquiry take the
+  enquiry rate as their list price, so they start at no discount.
+* Above the submitter's limit, submit is blocked until a user whose limit covers it uses *Approve Discount*
+  (approver, %, reason are recorded). A larger discount later drops the approval. The below-floor approval stays
+  separate.
+
+## 7d. Purchase-side variance (PUR-03)
+
+* A bought-in raw material is mapped to a Price Index on its Item (*Purchase Price Index*, with index units per
+  stock unit). Purchase order, receipt and invoice lines store the index rate on the document date, the purchase
+  rate per stock unit and the variance in % and amount (company currency).
+* A purchase order line above the index by more than the Settings % shows a warning (not a block).
+* Report *Purchase Index Variance*: by line, material or supplier, for orders, receipts or invoices.
+
+## 7e. Email and WhatsApp (CRM-10)
+
+* **CRM Message Template** per document (enquiry, quotation, order acknowledgement, sales order, design input
+  task): recipient (customer contact, design engineer, enquiry owner), subject and message in Jinja,
+  `{{ pdf_link }}` for a shareable PDF link (Document Share Key, valid for the days in Settings), print format.
+* *Send by Email / WhatsApp* on those forms renders the template. Email goes through the site's outgoing email
+  account as a Communication with the PDF attached. WhatsApp: until the Frappe WhatsApp app is installed on site,
+  a click-to-chat link (wa.me) opens WhatsApp with the text and the send is logged on the record; with the app
+  (Settings > WhatsApp Sending = Frappe WhatsApp App) a *WhatsApp Message* is created and sent through the
+  WhatsApp Business API, using the template's approved WhatsApp template name if given.
+
 ## 8. Not in this phase (BRD references)
 
-* Design-input task with SLD / BOQ to the Kerala team beyond the clearance to-do (CRM-06 / CRM-C02).
-* WhatsApp from the record (CRM-10), sales targets per salesperson / office.
+* Sales targets per salesperson / office.
 * Warranty certificate (F-Sales-07): excluded for now at Entraco's request (16 Dec 2026).
-* Discount approval workflow on Quotation (SAL-08): standard Workflow once the limits are agreed.

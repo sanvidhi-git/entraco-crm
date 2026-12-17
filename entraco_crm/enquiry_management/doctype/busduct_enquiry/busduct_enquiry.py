@@ -20,6 +20,10 @@ CLOSED_STATUSES = ("Order Received", "Lost", "Regretted", "Cancelled")
 class BusductEnquiry(Document):
 	def onload(self):
 		self.set_onload("related", get_project_enquiries(self.busduct_project, exclude=self.name) if self.busduct_project else [])
+		if not self.is_new():
+			from entraco_crm.enquiry_management.doctype.design_input_task.design_input_task import enquiry_tasks
+
+			self.set_onload("design_tasks", enquiry_tasks(self.name))
 
 	def validate(self):
 		self.set_defaults()
@@ -113,7 +117,10 @@ class BusductEnquiry(Document):
 
 	# ------------------------------------------------------------------ actions
 	@frappe.whitelist()
-	def forward_for_clearance(self, user=None, note=None):
+	def forward_for_clearance(self, user=None, note=None, required_by=None):
+		"""Raise a Technical Clearance design input task to the design engineer (who gets it as an assignment)."""
+		from entraco_crm.enquiry_management.doctype.design_input_task.design_input_task import make_design_task, open_tasks
+
 		frappe.only_for(("Sales User", "Sales Manager", "System Manager"))
 		user = user or self.forward_to or crm_settings().default_clearance_user
 		if not user:
@@ -122,20 +129,14 @@ class BusductEnquiry(Document):
 		self.forwarded_on = nowdate()
 		self.cleared_on = None
 		self.save()
-		from frappe.desk.form.assign_to import add as assign
-
-		assign({
-			"assign_to": [user],
-			"doctype": self.doctype,
-			"name": self.name,
-			"description": note or _("Technical clearance for enquiry {0} ({1} / {2})").format(
-				self.name, self.project_name, self.customer_name),
-			"date": self.submission_due_date,
-		})
+		if not open_tasks(self.name, "Technical Clearance"):
+			make_design_task(self.name, "Technical Clearance", user, required_by, note)
 		return self.status
 
 	@frappe.whitelist()
 	def mark_cleared(self, remarks=None):
+		from entraco_crm.enquiry_management.doctype.design_input_task.design_input_task import open_tasks
+
 		frappe.only_for(("CRM Design Engineer", "Sales Manager", "System Manager"))
 		self.cleared_on = nowdate()
 		if not self.forward_to:
@@ -143,8 +144,14 @@ class BusductEnquiry(Document):
 		if remarks:
 			self.clearance_remarks = remarks
 		self.save()
-		for todo in frappe.get_all("ToDo", filters={"reference_type": self.doctype, "reference_name": self.name, "status": "Open"},
-				pluck="name"):
+		for name in open_tasks(self.name, "Technical Clearance"):
+			task = frappe.get_doc("Design Input Task", name)
+			task.status, task.result = "Completed", "Cleared"
+			task.design_remarks = task.design_remarks or remarks
+			task.flags.ignore_permissions = True
+			task.save()
+		for todo in frappe.get_all("ToDo", filters={"reference_type": self.doctype, "reference_name": self.name, "status": "Open",
+				"allocated_to": self.forward_to}, pluck="name"):
 			frappe.db.set_value("ToDo", todo, "status", "Closed")
 		return self.status
 

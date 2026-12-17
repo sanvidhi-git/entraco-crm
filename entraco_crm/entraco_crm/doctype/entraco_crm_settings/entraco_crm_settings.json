@@ -21,7 +21,20 @@
   "min_conversion_margin_pct",
   "metal_column",
   "metal_rate_validity_days",
-  "default_pv_formula"
+  "default_pv_formula",
+  "discount_section",
+  "discount_limits",
+  "design_section",
+  "design_task_due_days",
+  "design_column",
+  "require_design_tasks_closed",
+  "purchase_section",
+  "purchase_variance_alert_pct",
+  "messaging_section",
+  "whatsapp_channel",
+  "messaging_column",
+  "default_country_code",
+  "pdf_link_validity_days"
  ],
  "fields": [
   {
@@ -131,11 +144,86 @@
    "label": "Default PV Formula",
    "options": "PV Formula",
    "description": "Used on a price-variation quotation when the customer has no PV formula of its own"
+  },
+  {
+   "fieldname": "discount_section",
+   "fieldtype": "Section Break",
+   "label": "Discount Approval",
+   "description": "Highest discount on a quotation (on any line against its list / index price, or overall) that each role may give without approval. A higher discount needs approval by a user whose role allows it. Leave the table empty to switch the control off."
+  },
+  {
+   "fieldname": "discount_limits",
+   "fieldtype": "Table",
+   "label": "Discount Limits by Role",
+   "options": "Discount Approval Limit"
+  },
+  {
+   "fieldname": "design_section",
+   "fieldtype": "Section Break",
+   "label": "Design Input Tasks"
+  },
+  {
+   "fieldname": "design_task_due_days",
+   "fieldtype": "Int",
+   "label": "Design Task Due in (Days)",
+   "default": "3",
+   "description": "Default required-by date of a design input task = today + these days (not later than the offer due date)"
+  },
+  {
+   "fieldname": "design_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "require_design_tasks_closed",
+   "fieldtype": "Check",
+   "label": "Open Design Tasks Block Quotation Submit",
+   "default": "0"
+  },
+  {
+   "fieldname": "purchase_section",
+   "fieldtype": "Section Break",
+   "label": "Purchase Variance"
+  },
+  {
+   "fieldname": "purchase_variance_alert_pct",
+   "fieldtype": "Percent",
+   "label": "Warn on Purchase Above Index by (%)",
+   "default": "3",
+   "description": "A purchase order line of an index-mapped raw material whose rate is above the index rate by more than this shows a warning"
+  },
+  {
+   "fieldname": "messaging_section",
+   "fieldtype": "Section Break",
+   "label": "Email and WhatsApp"
+  },
+  {
+   "fieldname": "whatsapp_channel",
+   "fieldtype": "Select",
+   "label": "WhatsApp Sending",
+   "options": "Click-to-chat Link\nFrappe WhatsApp App",
+   "default": "Click-to-chat Link",
+   "description": "Click-to-chat opens WhatsApp (web or phone) with the message filled in. Choose the app once the Frappe WhatsApp app is installed on site: messages then go through the WhatsApp Business API and are logged."
+  },
+  {
+   "fieldname": "messaging_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_country_code",
+   "fieldtype": "Data",
+   "label": "Default Country Code",
+   "default": "91"
+  },
+  {
+   "fieldname": "pdf_link_validity_days",
+   "fieldtype": "Int",
+   "label": "PDF Link Valid for (Days)",
+   "default": "30"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 21:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Entraco CRM",
  "name": "Entraco CRM Settings",

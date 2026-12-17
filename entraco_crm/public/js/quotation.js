@@ -15,6 +15,8 @@ frappe.ui.form.on("Quotation", {
 		frm.set_query("busduct_type", "items", () => ({ filters: { enabled: 1 } }));
 	},
 	refresh(frm) {
+		if (window.entraco_crm && entraco_crm.add_send_button && frm.doc.docstatus === 1) entraco_crm.add_send_button(frm);
+		discount_approval(frm);
 		if (frm.doc.docstatus === 1 && frm.doc.busduct_enquiry && ["Open", "Replied", "Partially Ordered"].includes(frm.doc.status)) {
 			frm.add_custom_button(__("Order Acknowledgement (PO received)"), () => {
 				frappe.set_route("Form", "Busduct Enquiry", frm.doc.busduct_enquiry);
@@ -71,3 +73,24 @@ frappe.ui.form.on("Quotation Item", {
 		}
 	},
 });
+
+// discount approval limits (Entraco CRM Settings > Discount Approval)
+function discount_approval(frm) {
+	if (frm.doc.docstatus !== 0 || frm.is_new() || !frm.doc.max_discount_pct) return;
+	frappe.call({ method: "entraco_crm.entraco_crm.discount_approval.get_my_discount_limit" }).then((r) => {
+		const lim = r.message || {};
+		if (!lim.configured) return;
+		const pct = frm.doc.max_discount_pct;
+		const approved = frm.doc.discount_approved_by && frm.doc.discount_approved_pct >= pct - 0.005;
+		if (approved || pct <= lim.limit + 0.005 && !frm.doc.discount_approval_required) return;
+		if (pct <= lim.limit + 0.005) {
+			frm.add_custom_button(__("Approve Discount"), () => {
+				frappe.prompt([{ fieldname: "remarks", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }], (v) => {
+					frappe.call({ method: "entraco_crm.entraco_crm.discount_approval.approve_discount",
+						args: { quotation: frm.doc.name, remarks: v.remarks }, freeze: true, callback: () => frm.reload_doc() });
+				}, __("Approve Discount of {0}%", [pct]), __("Approve"));
+			});
+		}
+		frm.dashboard.add_comment(__("Discount of {0}% needs approval before submit (your limit: {1}%).", [pct, lim.limit]), "orange", true);
+	});
+}

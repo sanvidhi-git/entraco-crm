@@ -8,6 +8,7 @@ frappe.ui.form.on("Order Acknowledgement", {
 		}));
 	},
 	refresh(frm) {
+		if (frm.doc.docstatus === 1 && window.entraco_crm && entraco_crm.add_send_button) entraco_crm.add_send_button(frm);
 		if (frm.doc.docstatus === 1 && !frm.doc.sales_order) {
 			frm.add_custom_button(__("Sales Order"), () => {
 				frappe.call({

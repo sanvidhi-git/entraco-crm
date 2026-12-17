@@ -179,6 +179,9 @@ def make_quotation(enquiry):
 			"item_code": item_code,
 			"qty": flt(row.quantity) or 1,
 			"rate": flt(row.estimated_rate),
+			# the enquiry's rate is the list price of an engineered line (not a generic price list rate of the item),
+			# so the quotation starts at no discount
+			"price_list_rate": flt(row.estimated_rate),
 			"description": _line_description(row),
 			"busduct_type": row.product_type,
 			"busduct_rating": f"{row.rating_amp} A" if row.rating_amp else None,
@@ -196,7 +199,8 @@ def make_quotation(enquiry):
 				kg = sum(flt(t.qty_per_unit) for t in template if t.material == row.conductor)
 			content = [(row.conductor, kg)] if kg else []
 			content += [(t.material, t.qty_per_unit) for t in template if t.material not in conductors]
-			line.update(metal_linked=1, line_key=key, conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0)
+			line.update(metal_linked=1, line_key=key, conversion_value_per_unit=flt(row.conversion_value_per_unit), rate=0,
+				price_list_rate=0)
 			for material, qty in content:
 				q.append("material_content", {"line_key": key, "material": material, "qty_per_unit": flt(qty)})
 		q.append("items", line)

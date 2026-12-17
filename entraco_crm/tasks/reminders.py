@@ -21,6 +21,7 @@ def send_daily_reminders():
 			fields=["name", "project_name", "customer_name", "enquiry_owner", "submission_due_date"]):
 		_remind(e.name, e.enquiry_owner, _("Offer due on {0} for {1} ({2})").format(
 			frappe.format(e.submission_due_date, "Date"), e.customer_name, e.project_name), e.submission_due_date)
+	remind_overdue_design_tasks()
 	frappe.db.commit()
 
 
@@ -40,3 +41,13 @@ def _remind(enquiry, user, description, date):
 		"priority": "Medium",
 		"assigned_by": "Administrator",
 	}).insert(ignore_permissions=True)
+
+
+def remind_overdue_design_tasks():
+	"""Design input tasks past their required-by date: a to-do for the enquiry owner (the engineer already has the
+	assignment), so sales sees the delay."""
+	today = nowdate()
+	for t in frappe.get_all("Design Input Task", filters={"status": ("in", ("Open", "In Progress", "Awaiting Client Input")),
+			"required_by": ("<", today)}, fields=["name", "busduct_enquiry", "enquiry_owner", "assigned_to", "task_type", "required_by"]):
+		_remind(t.busduct_enquiry, t.enquiry_owner, _("Design task {0} ({1}) with {2} overdue since {3}").format(
+			t.name, t.task_type, t.assigned_to, frappe.format(t.required_by, "Date")), today)

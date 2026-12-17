@@ -7,7 +7,7 @@ import frappe
 
 
 def execute():
-	from entraco_crm.setup.install import create_custom_fields, CUSTOM_FIELDS, seed_busduct_types
+	from entraco_crm.setup.install import CUSTOM_FIELDS, create_custom_fields, seed_busduct_types
 
 	seed_busduct_types()
 	create_custom_fields({k: CUSTOM_FIELDS[k] for k in ("Quotation Item", "Sales Order Item")}, ignore_validate=True, update=True)

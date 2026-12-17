@@ -176,13 +176,53 @@ def run():
 	# ---------------------------------------------------------------- 2. clearance and data sheet
 	def forward():
 		d = frappe.get_doc("Busduct Enquiry", X.e1)
+		frappe.get_doc({"doctype": "File", "file_name": f"SLD {TAG}.txt", "content": "single line diagram", "is_private": 1,
+			"attached_to_doctype": "Busduct Enquiry", "attached_to_name": X.e1}).insert()
 		d.forward_for_clearance(DESIGN_USER, "Check 4000A rating and route")
 		d.reload()
 		ok(d.status == "Under Technical Clearance", d.status)
-		ok(frappe.db.exists("ToDo", {"reference_name": X.e1, "allocated_to": DESIGN_USER, "status": "Open"}), "ToDo for design")
-		return d.status
+		task = frappe.get_doc("Design Input Task", {"busduct_enquiry": X.e1, "task_type": "Technical Clearance"})
+		ok(task.assigned_to == DESIGN_USER and task.status == "Open" and task.project_name == d.project_name, "design task")
+		ok(len(task.inputs) == 1 and task.inputs[0].document_type == "SLD", [i.document_type for i in task.inputs])
+		ok(frappe.db.exists("ToDo", {"reference_type": "Design Input Task", "reference_name": task.name, "allocated_to": DESIGN_USER,
+			"status": "Open"}), "assigned to the design engineer")
+		X.tc_task = task.name
+		return f"{task.name} to {task.assigned_to}, due {task.required_by}, inputs: {task.inputs[0].description}"
 
-	check("2.1 forwarded for technical clearance; design engineer gets a to-do", forward, SALES_USER)
+	check("2.1 forwarded for technical clearance: a design input task with the enquiry's SLD, assigned to design", forward, SALES_USER)
+
+	def design_task():
+		from entraco_crm.enquiry_management.doctype.design_input_task.design_input_task import make_design_task
+
+		name = make_design_task(X.e1, "GA / Layout Drawing", DESIGN_USER, add_days(nowdate(), -1), "GA for riser 1")
+		from entraco_crm.tasks.reminders import remind_overdue_design_tasks
+
+		remind_overdue_design_tasks()
+		ok(frappe.db.exists("ToDo", {"reference_name": X.e1, "allocated_to": SALES_USER, "status": "Open",
+			"description": ("like", f"%{name}%overdue%")}), "overdue design task reminds the enquiry owner")
+		d = frappe.get_doc("Busduct Enquiry", X.e1)
+		d.run_method("onload")
+		ok(len(d.get_onload().design_tasks) == 2, "enquiry lists its design tasks")
+		X.ga_task = name
+		return f"{name} raised, overdue reminder to the enquiry owner"
+
+	check("2.1b sales user raises a GA drawing task; overdue task reminds the enquiry owner", design_task, SALES_USER)
+
+	def design_complete():
+		t = frappe.get_doc("Design Input Task", X.ga_task)
+		t.status = "Completed"
+		t.save()
+
+	expect_error("2.1c a design task cannot be completed without its result", design_complete, "result", DESIGN_USER)
+
+	def design_complete_ok():
+		t = frappe.get_doc("Design Input Task", X.ga_task)
+		t.status, t.result, t.design_remarks = "Completed", "Input Provided", "GA rev 0 attached"
+		t.save()
+		ok(t.completed_on and not frappe.db.exists("ToDo", {"reference_name": t.name, "status": "Open"}), "assignment closed")
+		return f"{t.name} completed in {t.days_taken} days"
+
+	check("2.1d design engineer completes the GA task; its assignment closes", design_complete_ok, DESIGN_USER)
 
 	def cleared():
 		d = frappe.get_doc("Busduct Enquiry", X.e1)
@@ -190,6 +230,7 @@ def run():
 		d.reload()
 		ok(d.status == "Technically Cleared", d.status)
 		ok(d.cleared_on and d.days_for_clearance == 0, d.days_for_clearance)
+		ok(frappe.db.get_value("Design Input Task", X.tc_task, ["status", "result"]) == ("Completed", "Cleared"), "clearance task closed")
 		return d.status
 
 	check("2.2 design engineer marks it cleared", cleared, DESIGN_USER)
@@ -358,6 +399,50 @@ def run():
 
 	check("3.3g Refresh Index Rates re-prices the draft at today's rates", refresh, SALES_USER)
 
+	def discount():
+		q = frappe.get_doc("Quotation", make_quotation(X.e1))
+		q.apply_discount_on, q.additional_discount_percentage = "Net Total", 8
+		q.save()
+		ok(flt(q.max_discount_pct) == 8 and q.discount_approval_required, f"discount {q.max_discount_pct}")
+		X.disc_q = q.name
+		return f"{q.name}: 8% discount, sales user limit 5%"
+
+	check("3.3h discount limits by role (Settings): an 8% discount is above the sales user's 5%", discount, SALES_USER)
+	expect_error("3.3i sales user cannot submit above the limit", lambda: frappe.get_doc("Quotation", X.disc_q).submit(),
+		"above your limit", SALES_USER)
+
+	def approve_discount_ok():
+		from entraco_crm.entraco_crm.discount_approval import approve_discount
+
+		approve_discount(X.disc_q, "Matching L1, 8% agreed")
+		q = frappe.get_doc("Quotation", X.disc_q)
+		ok(q.discount_approved_by == SALES_MANAGER and flt(q.discount_approved_pct) == 8, q.discount_approved_by)
+		return "approved by the sales manager (limit 10%)"
+
+	check("3.3j sales manager (limit 10%) approves the 8% discount", approve_discount_ok, SALES_MANAGER)
+
+	def submit_ok_after_approval():
+		from entraco_crm.entraco_crm.discount_approval import quotation_before_submit
+
+		q = frappe.get_doc("Quotation", X.disc_q)
+		quotation_before_submit(q)
+		q.additional_discount_percentage = 12
+		q.save()
+		ok(not q.discount_approved_by, "approval dropped when the discount goes above what was approved")
+		return "submit allowed at 8%; approval reset at 12%"
+
+	check("3.3k the approval lets the sales user submit; a bigger discount needs a fresh approval", submit_ok_after_approval, SALES_USER)
+
+	def manager_over_limit():
+		from entraco_crm.entraco_crm.discount_approval import approve_discount
+
+		approve_discount(X.disc_q, "12%")
+
+	expect_error("3.3l a 12% discount is above the sales manager's 10%: only the next role can approve", manager_over_limit,
+		"System Manager", SALES_MANAGER)
+	frappe.delete_doc("Quotation", X.disc_q, force=True)
+	frappe.db.commit()
+
 	def quotation():
 		name = make_quotation(X.e1)
 		q = frappe.get_doc("Quotation", name)
@@ -408,6 +493,34 @@ def run():
 		return d.next_follow_up_date
 
 	check("4.1 follow-up logged; daily job raises the follow-up reminder", follow_up, SALES_USER)
+
+	def send_messages():
+		from entraco_crm.messaging import get_message, send
+
+		m = get_message("Quotation", X.q2)
+		ok(m["template"] == "Quotation to Customer" and m["mobile"] == "9800000000" and m["email"] == f"rahul.{TAG}@example.com",
+			"recipients from the quotation / enquiry")
+		ok(X.q2 in m["message"] and "key=" in m["message"] and "Rev. 1" in m["subject"], m["subject"])
+		out = send("Quotation", X.q2, whatsapp=1, mobile=m["mobile"], message=m["message"], template=m["template"])
+		ok(out["whatsapp_url"].startswith("https://wa.me/919800000000?text="), out)
+		ok(frappe.db.exists("Communication", {"reference_name": X.q2, "communication_medium": "Chat"}), "WhatsApp logged on the quotation")
+		# the PDF link opens without a login
+		from frappe.www.printview import validate_print_permission
+
+		key = m["message"].split("key=")[1].split("&")[0]
+		frappe.set_user("Guest")
+		frappe.form_dict.key = key
+		validate_print_permission(frappe.get_doc("Quotation", X.q2))
+		frappe.form_dict.key = None
+		frappe.set_user(SALES_USER)
+		t = get_message("Design Input Task", X.tc_task)
+		ok(t["template"] == "Design Input Request" and t["email"] == DESIGN_USER, t["email"])
+		return f"WhatsApp link to +91 98000 00000 with the quotation and its PDF link; design request to {t['email']}"
+
+	check("4.2 quotation sent on WhatsApp from its template (click-to-chat), logged; PDF link opens without login", send_messages, SALES_USER)
+	expect_error("4.3 email needs the site's outgoing email account (set up on site)", lambda: __import__("entraco_crm.messaging",
+		fromlist=["send"]).send("Quotation", X.q2, email=1, recipients_email="a@example.com", subject="s", message="m"),
+		"outgoing email", SALES_USER)
 
 	# ---------------------------------------------------------------- 5. the OEM's enquiry is lost
 	def lost():
@@ -499,8 +612,8 @@ def run():
 		frappe.get_doc({"doctype": "Price Index Rate", "material": "Copper", "rate_date": nowdate(), "rate": 960, "source": "LME"}).insert()
 		frappe.get_doc({"doctype": "Price Index Rate", "material": "Steel - CRCA Sheet", "rate_date": nowdate(), "rate": 86,
 			"source": "JPC (Steel)"}).insert()
-		from entraco_crm.order_booking.report.price_variation_statement.price_variation_statement import execute as pv
 		from entraco_crm.order_booking.report.open_order_material_exposure.open_order_material_exposure import execute as exposure
+		from entraco_crm.order_booking.report.price_variation_statement.price_variation_statement import execute as pv
 
 		rows = {r["index"]: r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]}
 		ok(set(rows) == set(CONTENT), f"one PV row per material: {list(rows)}")
@@ -563,6 +676,37 @@ def run():
 	check("6.8 customer mapped to the IEEMA formula: base indices frozen on the quotation; PV = P0/100 x [F + sum(w x I/I0)] - P0",
 		ieema, SALES_MANAGER)
 
+	def purchase_variance():
+		supplier = frappe.get_doc({"doctype": "Supplier", "supplier_name": f"Hindalco Copper {TAG}", "supplier_group": frappe.get_all("Supplier Group", filters={"is_group": 0}, pluck="name")[0]}).insert().name
+		items = {}
+		for code, index in ((f"CU-STRIP-{TAG}", "Copper"), (f"CRCA-{TAG}", "Steel - CRCA Sheet")):
+			frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": code, "item_group": frappe.get_all("Item Group",
+				filters={"is_group": 0}, pluck="name")[0], "stock_uom": "Kg", "is_stock_item": 1, "purchase_price_index": index,
+				"index_uom_factor": 1}).insert()
+			items[index] = code
+		po = frappe.get_doc({"doctype": "Purchase Order", "supplier": supplier, "company": company, "transaction_date": nowdate(),
+			"schedule_date": add_days(nowdate(), 7), "items": [
+				{"item_code": items["Copper"], "qty": 1000, "rate": 1000, "schedule_date": add_days(nowdate(), 7)},
+				{"item_code": items["Steel - CRCA Sheet"], "qty": 500, "rate": 84, "schedule_date": add_days(nowdate(), 7)}]})
+		po.insert()
+		cu, st = po.items
+		ok(cu.price_index == "Copper" and flt(cu.index_rate) == 960 and flt(cu.index_variance_amount) == 40000, (cu.index_rate,
+			cu.index_variance_amount))
+		ok(round(flt(cu.index_variance_pct), 2) == 4.17 and flt(st.index_variance_amount) == -1000, (cu.index_variance_pct,
+			st.index_variance_amount))
+		po.submit()
+		from entraco_crm.entraco_crm.report.purchase_index_variance.purchase_index_variance import execute as piv
+
+		rows = {r.price_index: r for r in piv(frappe._dict(document_type="Purchase Order", from_date=nowdate(), to_date=nowdate(),
+			supplier=supplier, group_by="Material"))[1]}
+		ok(flt(rows["Copper"].variance) == 40000 and flt(rows["Steel - CRCA Sheet"].variance) == -1000, rows)
+		X.po = po.name
+		return (f"{po.name}: copper strip 1,000 kg at 1,000 vs index 960 = +40,000 (+4.17%, above the 3% alert); "
+			"CRCA 500 kg at 84 vs 86 = -1,000")
+
+	check("6.9 purchase-side variance: purchase order lines of index-mapped raw materials against the index on the PO date",
+		purchase_variance)
+
 	# ---------------------------------------------------------------- 7. registers
 	def reports():
 		out = []
@@ -577,6 +721,7 @@ def run():
 			("order_booking", "client_list", {}, X.customer),
 			("order_booking", "price_variation_statement", {}, X.so),
 			("order_booking", "open_order_material_exposure", {}, X.so),
+			("entraco_crm", "purchase_index_variance", {"document_type": "Purchase Order", "to_date": nowdate()}, X.po),
 		):
 			mod = frappe.get_module(f"entraco_crm.{module}.report.{report}.{report}")
 			res = mod.execute(frappe._dict({**f, **extra}))
@@ -585,7 +730,7 @@ def run():
 			out.append(f"{report}:{len(data)}")
 		return ", ".join(out)
 
-	check("7.1 all nine registers / reports run and show the scenario", reports, SALES_MANAGER)
+	check("7.1 all ten registers / reports run and show the scenario", reports, SALES_MANAGER)
 
 	def prints():
 		out = []

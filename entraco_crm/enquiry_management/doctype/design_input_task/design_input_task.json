@@ -1,0 +1,304 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "busduct_enquiry",
+  "task_type",
+  "subject",
+  "column_1",
+  "assigned_to",
+  "required_by",
+  "priority",
+  "column_2",
+  "status",
+  "requested_by",
+  "requested_on",
+  "section_3",
+  "busduct_project",
+  "project_name",
+  "column_4",
+  "customer_name",
+  "sales_office",
+  "enquiry_owner",
+  "scope_summary",
+  "section_5",
+  "inputs",
+  "instructions",
+  "section_6",
+  "result",
+  "output_attachment",
+  "design_remarks",
+  "column_7",
+  "completed_on",
+  "days_taken",
+  "hours_spent"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "DIT-.YY.-.#####",
+   "default": "DIT-.YY.-.#####",
+   "reqd": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "busduct_enquiry",
+   "fieldtype": "Link",
+   "label": "Busduct Enquiry",
+   "options": "Busduct Enquiry",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "task_type",
+   "fieldtype": "Select",
+   "label": "Task",
+   "options": "Technical Clearance\nRoute Survey / Site Measurement\nGA / Layout Drawing\nData Sheet / Technical Submittal\nCosting / BOM Input\nType Test / Certificates\nOther",
+   "reqd": 1,
+   "default": "Technical Clearance",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "label": "Design Engineer",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "required_by",
+   "fieldtype": "Date",
+   "label": "Required By",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Medium\nHigh\nLow",
+   "default": "Medium"
+  },
+  {
+   "fieldname": "column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nIn Progress\nAwaiting Client Input\nCompleted\nCancelled",
+   "default": "Open",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_on",
+   "fieldtype": "Date",
+   "label": "Requested On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_3",
+   "fieldtype": "Section Break",
+   "label": "Enquiry"
+  },
+  {
+   "fieldname": "busduct_project",
+   "fieldtype": "Link",
+   "label": "Project (Client)",
+   "options": "Busduct Project",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Enquirer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_office",
+   "fieldtype": "Link",
+   "label": "Sales Office",
+   "options": "Sales Office",
+   "read_only": 1
+  },
+  {
+   "fieldname": "enquiry_owner",
+   "fieldtype": "Link",
+   "label": "Enquiry Owner",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "scope_summary",
+   "fieldtype": "Small Text",
+   "label": "Scope",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_5",
+   "fieldtype": "Section Break",
+   "label": "Inputs to Design"
+  },
+  {
+   "fieldname": "inputs",
+   "fieldtype": "Table",
+   "label": "Input Documents",
+   "options": "Design Input Document",
+   "description": "SLD, layout, tender BOQ and specification sent to design. Attachments on the enquiry are added when the task is raised from it."
+  },
+  {
+   "fieldname": "instructions",
+   "fieldtype": "Text Editor",
+   "label": "Instructions"
+  },
+  {
+   "fieldname": "section_6",
+   "fieldtype": "Section Break",
+   "label": "Design Output"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Result",
+   "options": "\nCleared\nCleared with Deviations\nNot Feasible\nInput Provided",
+   "depends_on": "eval:['Completed'].includes(doc.status) || doc.result",
+   "description": "A Technical Clearance task completed as Cleared (or with deviations) clears the enquiry"
+  },
+  {
+   "fieldname": "output_attachment",
+   "fieldtype": "Attach",
+   "label": "Output (drawing / data sheet / BOM)"
+  },
+  {
+   "fieldname": "design_remarks",
+   "fieldtype": "Small Text",
+   "label": "Design Remarks"
+  },
+  {
+   "fieldname": "column_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Date",
+   "label": "Completed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "days_taken",
+   "fieldtype": "Int",
+   "label": "Days Taken",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hours_spent",
+   "fieldtype": "Float",
+   "label": "Hours Spent"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-17 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enquiry Management",
+ "name": "Design Input Task",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Sales User"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "CRM Design Engineer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "required_by",
+ "sort_order": "ASC",
+ "states": [],
+ "autoname": "naming_series:",
+ "track_changes": 1,
+ "title_field": "subject",
+ "show_title_field_in_link": 0,
+ "search_fields": "busduct_enquiry,project_name,customer_name,assigned_to"
+}

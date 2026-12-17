@@ -197,9 +197,21 @@
    "link_to": "Open Order Material Exposure",
    "link_type": "Report",
    "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "icon": "bar-chart-2",
+   "label": "Purchase Index Variance",
+   "link_to": "Purchase Index Variance",
+   "link_type": "Report",
+   "type": "Link"
   }
  ],
- "modified": "2026-12-16 21:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Booking",
  "name": "Order Booking",

@@ -48,6 +48,19 @@ def run():
 	as_user(DESIGN_USER)
 	frappe.get_doc("Busduct Enquiry", e1.name).mark_cleared("Cleared: 4000 A Cu sandwich, IP55, horizontal + riser")
 	from entraco_crm.enquiry_management.api import create_customer, make_data_sheet, make_quotation
+	from entraco_crm.enquiry_management.doctype.design_input_task.design_input_task import make_design_task
+
+	as_user(SALES_USER)
+	out["ga_task"] = make_design_task(e1.name, "GA / Layout Drawing", DESIGN_USER, add_days(nowdate(), 2),
+		"GA and riser layout for blocks A and B; tap-off positions as per SLD", "High")
+	out["survey_task"] = make_design_task(e1.name, "Route Survey / Site Measurement", DESIGN_USER, add_days(nowdate(), 5),
+		"Site measurement of the riser shaft")
+	as_user(DESIGN_USER)
+	t = frappe.get_doc("Design Input Task", out["survey_task"])
+	t.status = "Awaiting Client Input"
+	t.design_remarks = "Shaft drawings awaited from the client"
+	t.save()
+	as_user(DESIGN_USER)
 
 	out["data_sheet"] = make_data_sheet(e1.name)
 	as_user(SALES_USER)
@@ -60,6 +73,15 @@ def run():
 	q = frappe.get_doc("Quotation", make_quotation(e1.name))
 	q.submit()
 	out["quotation"] = q.name
+	from entraco_crm.messaging import get_message, send
+
+	m = get_message("Quotation", q.name)
+	send("Quotation", q.name, whatsapp=1, mobile=m["mobile"], message=m["message"], template=m["template"])
+	q2 = frappe.get_doc("Quotation", make_quotation(e1.name))
+	q2.apply_discount_on, q2.additional_discount_percentage = "Net Total", 8
+	q2.entraco_subject = "Alternative offer with 8% special discount"
+	q2.save()
+	out["discount_quotation"] = q2.name
 	frappe.get_doc("Busduct Enquiry", e1.name).add_follow_up("Client reviewing offer; site visit planned", "Visit", add_days(nowdate(), 3))
 	competitor = frappe.db.get_value("Competitor", {"competitor_name": "Rival Busways"}) or frappe.get_doc(
 		{"doctype": "Competitor", "competitor_name": "Rival Busways"}).insert(ignore_permissions=True).name
@@ -83,5 +105,26 @@ def run():
 	dn.insert()
 	dn.submit()
 	out["delivery_note"] = dn.name
+	# purchase of raw materials mapped to the index (purchase-side variance)
+	supplier = frappe.db.get_value("Supplier", {"supplier_name": "Hindalco Copper Test"}) or frappe.get_doc({"doctype": "Supplier",
+		"supplier_name": "Hindalco Copper Test", "supplier_group": frappe.get_all("Supplier Group", filters={"is_group": 0},
+		pluck="name")[0]}).insert().name
+	group = frappe.get_all("Item Group", filters={"is_group": 0}, pluck="name")[0]
+	for code, name, index in (("RM-CU-STRIP-100x10", "Copper strip 100 x 10 mm", "Copper"),
+			("RM-CRCA-1.6", "CRCA sheet 1.6 mm", "Steel - CRCA Sheet"), ("RM-EPOXY-PC", "Epoxy powder", "Epoxy Powder Coating")):
+		if not frappe.db.exists("Item", code):
+			frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": name, "item_group": group, "stock_uom": "Kg",
+				"is_stock_item": 1, "purchase_price_index": index, "index_uom_factor": 1}).insert()
+	rates = {i: frappe.db.get_value("Price Index Rate", {"material": i}, "rate", order_by="rate_date desc, creation desc") or 0
+		for i in ("Copper", "Steel - CRCA Sheet", "Epoxy Powder Coating")}
+	po = frappe.get_doc({"doctype": "Purchase Order", "supplier": supplier, "company": company, "transaction_date": nowdate(),
+		"schedule_date": add_days(nowdate(), 10), "items": [
+			{"item_code": "RM-CU-STRIP-100x10", "qty": 2500, "rate": round(rates["Copper"] * 1.042), "schedule_date": add_days(nowdate(), 10)},
+			{"item_code": "RM-CRCA-1.6", "qty": 1200, "rate": round(rates["Steel - CRCA Sheet"] * 0.98, 2), "schedule_date": add_days(nowdate(), 10)},
+			{"item_code": "RM-EPOXY-PC", "qty": 150, "rate": round(rates["Epoxy Powder Coating"] * 1.01, 2), "schedule_date": add_days(nowdate(), 10)},
+		]})
+	po.insert()
+	po.submit()
+	out["purchase_order"] = po.name
 	frappe.db.commit()
 	return out

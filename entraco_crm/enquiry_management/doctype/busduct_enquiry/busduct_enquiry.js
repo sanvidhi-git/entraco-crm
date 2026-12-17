@@ -13,6 +13,7 @@ frappe.ui.form.on("Busduct Enquiry", {
 
 	refresh(frm) {
 		render_related(frm, (frm.doc.__onload || {}).related || []);
+		render_design_tasks(frm, (frm.doc.__onload || {}).design_tasks || []);
 		if (frm.is_new()) return;
 		const open = ENQ_OPEN.includes(frm.doc.status);
 		set_indicator(frm);
@@ -46,6 +47,10 @@ frappe.ui.form.on("Busduct Enquiry", {
 				});
 			}, __("Create"));
 		}
+		if (open) {
+			frm.add_custom_button(__("Design Input Task"), () => design_task_dialog(frm), __("Create"));
+		}
+		if (window.entraco_crm && entraco_crm.add_send_button) entraco_crm.add_send_button(frm);
 		if (open) {
 			frm.add_custom_button(__("Data Sheet"), () => make_and_open(frm,
 				"entraco_crm.enquiry_management.api.make_data_sheet", "Busduct Data Sheet"), __("Create"));
@@ -170,6 +175,8 @@ function forward_dialog(frm) {
 			fields: [
 				{ fieldname: "user", fieldtype: "Link", options: "User", label: __("Design Engineer"), reqd: 1,
 					default: frm.doc.forward_to || user },
+				{ fieldname: "required_by", fieldtype: "Date", label: __("Required By"),
+					description: __("Blank: today + the days in Entraco CRM Settings, not later than the offer due date") },
 				{ fieldname: "note", fieldtype: "Small Text", label: __("Note to design") },
 			],
 			primary_action_label: __("Forward"),
@@ -235,4 +242,62 @@ function po_dialog(frm) {
 		},
 	});
 	d.show();
+}
+
+const DESIGN_TASK_TYPES = ["Technical Clearance", "Route Survey / Site Measurement", "GA / Layout Drawing",
+	"Data Sheet / Technical Submittal", "Costing / BOM Input", "Type Test / Certificates", "Other"];
+
+function design_task_dialog(frm) {
+	frappe.db.get_single_value("Entraco CRM Settings", "default_clearance_user").then((user) => {
+		const d = new frappe.ui.Dialog({
+			title: __("Raise Design Input Task"),
+			fields: [
+				{ fieldname: "task_type", fieldtype: "Select", label: __("Task"), options: DESIGN_TASK_TYPES, reqd: 1,
+					default: frm.doc.forwarded_on ? "GA / Layout Drawing" : "Technical Clearance" },
+				{ fieldname: "assigned_to", fieldtype: "Link", options: "User", label: __("Design Engineer"), reqd: 1,
+					default: frm.doc.forward_to || user },
+				{ fieldname: "required_by", fieldtype: "Date", label: __("Required By") },
+				{ fieldname: "priority", fieldtype: "Select", label: __("Priority"), options: "Medium\nHigh\nLow", default: "Medium" },
+				{ fieldname: "instructions", fieldtype: "Small Text", label: __("Instructions") },
+			],
+			primary_action_label: __("Raise"),
+			primary_action(values) {
+				d.hide();
+				frappe.call({
+					method: "entraco_crm.enquiry_management.doctype.design_input_task.design_input_task.make_design_task",
+					args: Object.assign({ enquiry: frm.doc.name }, values),
+					freeze: true,
+					callback: (r) => {
+						frappe.show_alert({ message: __("Design input task {0} raised; enquiry attachments added as inputs", [r.message]), indicator: "green" });
+						frm.reload_doc();
+					},
+				});
+			},
+		});
+		d.show();
+	});
+}
+
+function render_design_tasks(frm, rows) {
+	const field = frm.get_field("design_tasks_html");
+	if (!field) return;
+	if (!rows.length) {
+		field.$wrapper.html(`<div class="text-muted small">${__("No design input task yet. Use Create > Design Input Task.")}</div>`);
+		return;
+	}
+	const today = frappe.datetime.get_today();
+	const body = rows.map((r) => {
+		const open = ["Open", "In Progress", "Awaiting Client Input"].includes(r.status);
+		const late = open && r.required_by && r.required_by < today;
+		return `<tr>
+		<td><a href="${frappe.utils.get_form_link("Design Input Task", r.name)}">${frappe.utils.escape_html(r.name)}</a></td>
+		<td>${__(r.task_type)}</td>
+		<td>${frappe.utils.escape_html(r.assigned_to || "")}</td>
+		<td class="${late ? "text-danger" : ""}">${frappe.datetime.str_to_user(r.required_by) || ""}${late ? " (" + __("overdue") + ")" : ""}</td>
+		<td>${__(r.status)}${r.result ? ": " + __(r.result) : ""}</td>
+	</tr>`;
+	}).join("");
+	field.$wrapper.html(`<table class="table table-bordered table-sm small">
+		<thead><tr><th>${__("Task")}</th><th>${__("Type")}</th><th>${__("Design Engineer")}</th><th>${__("Required By")}</th><th>${__("Status")}</th></tr></thead>
+		<tbody>${body}</tbody></table>`);
 }

@@ -23,7 +23,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Enquiries",
-   "link_count": 4,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -45,6 +45,17 @@
    "label": "Busduct Enquiry",
    "link_count": 0,
    "link_to": "Busduct Enquiry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Design Input Task",
+   "link_count": 0,
+   "link_to": "Design Input Task",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -138,7 +149,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Masters",
-   "link_count": 8,
+   "link_count": 9,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -223,6 +234,17 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
+   "label": "CRM Message Template",
+   "link_count": 0,
+   "link_to": "CRM Message Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Sales Office",
    "link_count": 0,
    "link_to": "Sales Office",
@@ -231,7 +253,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-17 09:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Enquiry Management",
