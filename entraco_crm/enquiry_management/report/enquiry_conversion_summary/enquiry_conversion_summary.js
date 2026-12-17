@@ -8,5 +8,6 @@ frappe.query_reports["Enquiry Conversion Summary"] = {
 	{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date", reqd: 1, default: frappe.datetime.get_today() },
 	{ fieldname: "sales_office", label: __("Sales Office"), fieldtype: "Link", options: "Sales Office" },
 	{ fieldname: "group_by", label: __("Group By"), fieldtype: "Select", options: "Sales Office\nMarketing Executive\nSector\nEnquirer Type\nMonth", default: "Sales Office" },
+	{ fieldname: "amount_in", label: __("Show Amounts In"), fieldtype: "Select", options: ["Base Currency (INR)", "Quoted Currency"], default: "Base Currency (INR)" },
 	],
 };

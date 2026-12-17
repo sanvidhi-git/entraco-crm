@@ -71,6 +71,7 @@ doc_events = {
 scheduler_events = {
 	"daily": [
 		"entraco_crm.tasks.reminders.send_daily_reminders",
+		"entraco_crm.enquiry_management.doctype.busduct_enquiry.busduct_enquiry.refresh_exchange_rates",
 	],
 }
 

@@ -2,7 +2,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, getdate, nowdate
+from frappe.utils import cint, flt, getdate, nowdate
 
 from entraco_crm.entraco_crm.index_pricing import PV_FIELDS, copy_basis_to_order
 from entraco_crm.utils.settings import crm_settings
@@ -133,7 +133,7 @@ def sync_offer(enquiry):
 		q = latest[0]
 		values = {"quotation": q.name, "quotation_revision": q.quotation_revision, "offer_value": q.net_total,
 			"currency": q.currency, "conversion_rate": q.conversion_rate or 1,
-			"offer_submission_date": current or q.transaction_date}
+			"offer_submission_date": current or q.transaction_date, "quote_rate_date": q.transaction_date}
 	else:
 		values = {"quotation": None, "quotation_revision": 0, "offer_value": 0}
 	frappe.db.set_value("Busduct Enquiry", enquiry, values)
@@ -180,7 +180,7 @@ def sales_order_on_submit(doc, method=None):
 	if not doc.get("busduct_enquiry"):
 		return
 	values = {"sales_order": doc.name, "order_value": doc.base_net_total, "actual_finalisation_date": doc.transaction_date,
-		"po_received": 1, "is_lost": 0}
+		"po_received": 1, "is_lost": 0, "order_value_fc": doc.net_total, "order_exchange_rate": flt(doc.conversion_rate) or 1}
 	enq = frappe.db.get_value("Busduct Enquiry", doc.busduct_enquiry, ["po_no", "po_date"], as_dict=True)
 	if not enq.po_no:
 		values.update(po_no=doc.po_no, po_date=doc.po_date)
@@ -196,5 +196,5 @@ def sales_order_on_cancel(doc, method=None):
 		frappe.db.set_value("Order Acknowledgement", doc.order_acknowledgement, "sales_order", None)
 	if doc.get("busduct_enquiry") and frappe.db.get_value("Busduct Enquiry", doc.busduct_enquiry, "sales_order") == doc.name:
 		frappe.db.set_value("Busduct Enquiry", doc.busduct_enquiry,
-			{"sales_order": None, "order_value": 0, "actual_finalisation_date": None})
+			{"sales_order": None, "order_value": 0, "actual_finalisation_date": None, "order_value_fc": 0, "order_exchange_rate": 0})
 		refresh_enquiry(doc.busduct_enquiry)

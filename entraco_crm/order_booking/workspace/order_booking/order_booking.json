@@ -100,7 +100,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Index Pricing",
-   "link_count": 6,
+   "link_count": 7,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -169,9 +169,20 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Exchange Gain or Loss",
+   "link_count": 0,
+   "link_to": "Exchange Gain or Loss",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Booking",
  "name": "Order Booking",

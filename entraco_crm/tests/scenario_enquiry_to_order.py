@@ -615,7 +615,7 @@ def run():
 		from entraco_crm.order_booking.report.open_order_material_exposure.open_order_material_exposure import execute as exposure
 		from entraco_crm.order_booking.report.price_variation_statement.price_variation_statement import execute as pv
 
-		rows = {r["index"]: r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1]}
+		rows = {r["index"]: r for r in pv(frappe._dict(from_date=add_days(nowdate(), -1), to_date=nowdate(), sales_order=X.so))[1] if not r.get("is_total_row")}
 		ok(set(rows) == set(CONTENT), f"one PV row per material: {list(rows)}")
 		ok(flt(rows["Copper"]["index_qty"]) == 1900 and flt(rows["Copper"]["pv_amount"]) == 1900 * 60, rows["Copper"])
 		ok(flt(rows["Steel - CRCA Sheet"]["index_qty"]) == 600 and flt(rows["Steel - CRCA Sheet"]["pv_amount"]) == 600 * 6,
@@ -916,6 +916,153 @@ def run():
 		return f"{q.name} Rev 1 (revision of {X.qeb}); request closed; A remains on {X.qea} Rev 0"
 
 	check("9.7 revised quotation to B is Rev. 1 of its offer and closes the request; A keeps Rev. 0", revised_quote, SALES_MANAGER)
+
+	# ---------------------------------------------------------------- 10. multi-currency enquiry and exchange gain / loss
+	FX = {-20: 83.0, -10: 84.0, -5: 84.5, -2: 85.0, 0: 86.0}
+
+	def fx_setup():
+		for days, rate in FX.items():
+			key = {"from_currency": "USD", "to_currency": "INR", "date": add_days(nowdate(), days)}
+			name = frappe.db.get_value("Currency Exchange", key)
+			if name:
+				frappe.db.set_value("Currency Exchange", name, "exchange_rate", rate)
+			else:
+				frappe.get_doc({"doctype": "Currency Exchange", **key, "exchange_rate": rate, "for_selling": 1, "for_buying": 1}).insert()
+		abbr = frappe.db.get_value("Company", company, "abbr")
+		X.usd_debtors = frappe.db.get_value("Account", {"account_name": "Debtors USD", "company": company})
+		if not X.usd_debtors:
+			parent = frappe.db.get_value("Account", {"company": company, "account_type": "Receivable", "is_group": 0}, "parent_account")
+			X.usd_debtors = frappe.get_doc({"doctype": "Account", "account_name": "Debtors USD", "company": company,
+				"parent_account": parent, "account_type": "Receivable", "account_currency": "USD"}).insert().name
+		d = frappe.get_doc({"doctype": "Busduct Enquiry", "company": company, "sales_office": "Ahmedabad", "busduct_project": X.project,
+			"party_type": "EPC / MEP Contractor", "customer_name": f"Gulf Power Contracting {TAG}", "contact_person": "Omar",
+			"clearance_required": 0, "currency": "USD",
+			"items": [{"product_type": "Tap-off Box", "rating_amp": 400, "quantity": 10, "uom": "Nos", "estimated_rate": 500}]}).insert()
+		ok(flt(d.conversion_rate) == 86 and flt(d.estimated_value) == 5000, f"valued at today's rate: {d.conversion_rate}")
+		customer = create_customer(d.name)
+		c = frappe.get_doc("Customer", customer)
+		c.default_currency = "USD"
+		c.append("accounts", {"company": company, "account": X.usd_debtors})
+		c.save()
+		X.fx_enq, X.fx_customer, X.abbr = d.name, customer, abbr
+		return f"{d.name} USD 5,000 at today's 86.00 = INR {flt(d.estimated_value) * flt(d.conversion_rate):,.0f}"
+
+	check("10.1 enquiry in USD: valued at today's exchange rate until quoted (rates and USD receivable set up by accounts)", fx_setup)
+
+	def fx_quote():
+		q = frappe.get_doc("Quotation", make_quotation(X.fx_enq))
+		q.transaction_date = add_days(nowdate(), -20)
+		q.valid_till = add_days(nowdate(), 30)
+		q.conversion_rate = 83
+		q.plc_conversion_rate = 83
+		q.save()
+		q.submit()
+		e = frappe.get_doc("Busduct Enquiry", X.fx_enq)
+		ok(q.currency == "USD" and flt(e.offer_value) == 5000 and flt(e.conversion_rate) == 83 and flt(e.offer_value_inr) == 415000,
+			f"{e.offer_value} {e.conversion_rate} {e.offer_value_inr}")
+		ok(flt(e.current_exchange_rate) == 86 and flt(e.fx_gain_loss_today) == 15000, f"open offer at 86: {e.fx_gain_loss_today}")
+		X.fx_q = q.name
+		return f"{q.name}: USD 5,000 at 83.00 = INR 4,15,000; at today's 86.00 the open offer is worth INR 15,000 more"
+
+	check("10.2 USD quotation at the quote-date rate; open offer re-valued at today's rate", fx_quote, SALES_MANAGER)
+
+	def fx_order():
+		name = make_order_acknowledgement(X.fx_enq, f"PO/{TAG}/USD", add_days(nowdate(), -10), add_days(nowdate(), 40))
+		_review_and_submit(name)
+		so = frappe.get_doc("Sales Order", make_sales_order(name))
+		so.transaction_date = add_days(nowdate(), -10)
+		so.conversion_rate = so.plc_conversion_rate = 84
+		for row in so.items:
+			row.delivery_date = add_days(nowdate(), 40)
+		so.save()
+		so.submit()
+		e = frappe.get_doc("Busduct Enquiry", X.fx_enq)
+		ok(flt(e.order_value_fc) == 5000 and flt(e.order_exchange_rate) == 84 and flt(e.order_value) == 420000, "order values")
+		ok(flt(e.fx_gain_loss_order) == 5000 and flt(e.fx_gain_loss_today) == 10000, f"{e.fx_gain_loss_order} {e.fx_gain_loss_today}")
+		X.fx_so = so.name
+		return f"{so.name} at 84.00: gain quote to order 5,000 x (84 - 83) = INR 5,000; unbilled at today's 86 = INR 10,000"
+
+	check("10.3 order at a different rate: gain from quote to order on the enquiry", fx_order, SALES_MANAGER)
+
+	def fx_invoice_payment():
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+
+		si = make_sales_invoice(X.fx_so)
+		si.set_posting_time = 1
+		si.posting_date = add_days(nowdate(), -5)
+		si.due_date = add_days(nowdate(), 25)
+		si.conversion_rate = 84.5
+		si.debit_to = X.usd_debtors
+		for row in si.items:
+			row.qty = 6
+		si.insert()
+		si.submit()
+		pe = get_payment_entry("Sales Invoice", si.name, party_amount=2000)
+		pe.posting_date = add_days(nowdate(), -2)
+		pe.source_exchange_rate = 85
+		pe.paid_amount = 2000
+		pe.received_amount = 170000
+		pe.base_received_amount = 170000
+		pe.references[0].allocated_amount = 2000
+		pe.reference_no, pe.reference_date = f"SWIFT-{TAG}", pe.posting_date
+		pe.insert()
+		pe.submit()
+		ok(round(flt(pe.references[0].exchange_gain_loss), 2) == 1000, f"payment gain {pe.references[0].exchange_gain_loss}")
+		from entraco_crm.order_booking.report.exchange_gain_or_loss.exchange_gain_or_loss import execute as fx_report
+
+		rows = {r.enquiry: r for r in fx_report({"company": company, "as_on_date": nowdate()})[1]}
+		r = rows[X.fx_enq]
+		got = {k: round(flt(r.get(k)), 2) for k in ("gain_quote_to_order", "gain_order_to_invoice", "realised_on_payment",
+			"unrealised", "total")}
+		ok(got == {"gain_quote_to_order": 5000, "gain_order_to_invoice": 1500, "realised_on_payment": 1000, "unrealised": 5500,
+			"total": 13000}, got)
+		X.fx_si, X.fx_pe = si.name, pe.name
+		return (f"{si.name} USD 3,000 at 84.50 (+1,500 vs order rate); {pe.name} USD 2,000 at 85.00 (+1,000 realised); "
+			"open: USD 2,000 unbilled + USD 1,000 unpaid at 86.00 (+5,500 unrealised); net INR 13,000")
+
+	check("10.4 invoice and payment at their own rates: Exchange Gain or Loss report, stage by stage", fx_invoice_payment,
+		"Administrator")
+
+	def fx_switch():
+		from entraco_crm.enquiry_management.report.enquiry_conversion_summary.enquiry_conversion_summary import execute as conv
+		from entraco_crm.enquiry_management.report.project_enquiry_summary.project_enquiry_summary import execute as proj
+		from entraco_crm.order_booking.report.po_register.po_register import execute as po
+
+		base = {"company": company, "from_date": add_days(nowdate(), -30), "to_date": nowdate()}
+		po_base = {r["sales_order"]: r for r in po(base)[1] if not r.get("is_total_row")}[X.fx_so]
+		po_fc = {r["sales_order"]: r for r in po({**base, "amount_in": "Quoted Currency"})[1] if not r.get("is_total_row")}[X.fx_so]
+		ok(flt(po_base["order_value"]) == 420000 and po_fc["order_value"] == 5000 and po_fc["currency"] == "USD", "PO register switch")
+		cols = {c["fieldname"]: c for c in po({**base, "amount_in": "Quoted Currency"})[0]}
+		ok(cols["order_value"]["options"] == "currency", cols["order_value"])
+		groups = conv({**base, "amount_in": "Quoted Currency", "group_by": "Sales Office"})[1]
+		usd = [g for g in groups if g.currency == "USD"]
+		ok(usd and flt(usd[0].won_value) >= 5000 and flt(usd[0].won_value) % 5000 == 0, f"USD line in conversion summary {[(g.group, g.currency, g.won_value) for g in groups]}")
+		ok(all(g.currency == "INR" for g in conv({**base, "group_by": "Sales Office"})[1]), "base: one INR line per group")
+		totals = [g for g in groups if g.get("is_total_row")]
+		ok({t.currency for t in totals} >= {"INR", "USD"}, "quoted currency: a total per currency, never added together")
+		row = {r["name"]: r for r in proj({"busduct_project": X.project, "amount_in": "Quoted Currency"})[1]}[X.fx_enq]
+		ok(row["currency"] == "USD" and flt(row["offer_value_inr"]) == 5000, row)
+		return "PO Register, Enquiry Conversion Summary and Project Enquiry Summary in USD or INR"
+
+	check("10.5 reports switch between quoted currency and base INR", fx_switch, SALES_MANAGER)
+
+	def fx_metal():
+		d = frappe.get_doc({"doctype": "Busduct Enquiry", "company": company, "sales_office": "Ahmedabad", "busduct_project": X.project,
+			"party_type": "EPC / MEP Contractor", "customer": X.fx_customer, "customer_name": frappe.db.get_value("Customer",
+			X.fx_customer, "customer_name"), "clearance_required": 0, "currency": "USD", "items": [
+				{"product_type": "Sandwich Busduct", "rating_amp": 4000, "conductor": "Copper", "quantity": 20, "uom": "Mtr",
+					"metal_kg_per_unit": 38, "conversion_value_per_unit": 210}]}).insert()
+		q = frappe.get_doc("Quotation", make_quotation(d.name))
+		row = q.items[0]
+		inr = sum(flt(c.cost_per_unit) for c in q.material_content if c.line_key == row.line_key)
+		ok(abs(flt(row.metal_cost_per_unit) * flt(q.conversion_rate) - inr) < 1, f"{row.metal_cost_per_unit} x {q.conversion_rate} vs {inr}")
+		ok(abs(flt(row.price_list_rate) - (flt(row.metal_cost_per_unit) + 210)) < 0.02, "USD list price = material in USD + conversion")
+		frappe.delete_doc("Quotation", q.name)
+		return f"INR {inr:,.0f}/m of material at {q.conversion_rate} = USD {row.metal_cost_per_unit}/m + USD 210 conversion"
+
+	check("10.6 index-linked line in a USD quotation: INR index rates carried at the quotation's exchange rate", fx_metal,
+		SALES_MANAGER)
 
 	# ---------------------------------------------------------------- 8. reversal
 	def cancel_order():

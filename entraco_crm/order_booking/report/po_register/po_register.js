@@ -8,5 +8,6 @@ frappe.query_reports["PO Register"] = {
 	{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date", reqd: 1, default: frappe.datetime.get_today() },
 	{ fieldname: "customer", label: __("Customer"), fieldtype: "Link", options: "Customer" },
 	{ fieldname: "only_enquiry_orders", label: __("Only Orders from Busduct Enquiries"), fieldtype: "Check", default: 0 },
+	{ fieldname: "amount_in", label: __("Show Amounts In"), fieldtype: "Select", options: ["Base Currency (INR)", "Quoted Currency"], default: "Base Currency (INR)" },
 	],
 };

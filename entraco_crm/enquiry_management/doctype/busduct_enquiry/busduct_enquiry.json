@@ -78,6 +78,7 @@
   "offer_value",
   "offer_value_inr",
   "conversion_rate",
+  "quote_rate_date",
   "column_19",
   "expected_finalisation_date",
   "probability",
@@ -98,7 +99,17 @@
   "order_acknowledgement",
   "sales_order",
   "order_value",
+  "order_value_fc",
+  "order_exchange_rate",
   "actual_finalisation_date",
+  "fx_section",
+  "fx_gain_loss_order",
+  "fx_column",
+  "current_exchange_rate",
+  "current_rate_date",
+  "fx_column_2",
+  "value_inr_today",
+  "fx_gain_loss_today",
   "section_25",
   "is_lost",
   "lost_date",
@@ -581,9 +592,18 @@
   {
    "fieldname": "conversion_rate",
    "fieldtype": "Float",
-   "label": "Exchange Rate to INR",
+   "label": "Exchange Rate at Quote (to INR)",
    "default": "1",
-   "precision": "4"
+   "precision": "4",
+   "description": "Rate of the quoted currency to INR: taken from the submitted quotation, or today's rate until then"
+  },
+  {
+   "fieldname": "quote_rate_date",
+   "fieldtype": "Date",
+   "label": "Quote Rate Date",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.currency && doc.currency != 'INR'"
   },
   {
    "fieldname": "column_19",
@@ -705,11 +725,85 @@
    "no_copy": 1
   },
   {
+   "fieldname": "order_value_fc",
+   "fieldtype": "Currency",
+   "label": "Order Value (quoted currency)",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.currency && doc.currency != 'INR'"
+  },
+  {
+   "fieldname": "order_exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate at Order",
+   "precision": "4",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.currency && doc.currency != 'INR'"
+  },
+  {
    "fieldname": "actual_finalisation_date",
    "fieldtype": "Date",
    "label": "Actual Finalisation Date",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "fx_section",
+   "fieldtype": "Section Break",
+   "label": "Exchange Gain / Loss",
+   "depends_on": "eval:doc.currency && doc.currency != 'INR'",
+   "description": "For offers in a foreign currency: what the movement of the exchange rate since the quotation is worth in INR"
+  },
+  {
+   "fieldname": "fx_gain_loss_order",
+   "fieldtype": "Currency",
+   "label": "Gain / (Loss): Quote to Order (INR)",
+   "options": "INR",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Order value in quoted currency x (rate at order - rate at quote)"
+  },
+  {
+   "fieldname": "fx_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "current_exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate Today",
+   "precision": "4",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "current_rate_date",
+   "fieldtype": "Date",
+   "label": "Rate Date",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fx_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "value_inr_today",
+   "fieldtype": "Currency",
+   "label": "Offer / Order Value at Today's Rate (INR)",
+   "options": "INR",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fx_gain_loss_today",
+   "fieldtype": "Currency",
+   "label": "Unrealised Gain / (Loss) at Today's Rate (INR)",
+   "options": "INR",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Against the rate at order (or at quote while not yet ordered)"
   },
   {
    "fieldname": "section_25",
@@ -800,7 +894,7 @@
    "link_fieldname": "busduct_enquiry"
   }
  ],
- "modified": "2026-12-17 10:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Enquiry Management",
  "name": "Busduct Enquiry",

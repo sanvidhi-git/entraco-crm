@@ -318,6 +318,11 @@ def setup():
 	# this report adds its own total row (rates are averaged, not summed); a JSON sync keeps an earlier 1
 	if frappe.db.exists("Report", "Purchase Index Variance"):
 		frappe.db.set_value("Report", "Purchase Index Variance", "add_total_row", 0, update_modified=False)
+	# these reports add their own total line(s): one in INR, or one per currency in the quoted currency
+	for report in ("Enquiry Conversion Summary", "Lost Order Register", "Marketing Plan vs Achievement", "PO Register",
+			"Price Variation Statement", "Exchange Gain or Loss"):
+		if frappe.db.exists("Report", report):
+			frappe.db.set_value("Report", report, "add_total_row", 0, update_modified=False)
 	frappe.db.commit()
 
 

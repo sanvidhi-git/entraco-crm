@@ -170,6 +170,24 @@ v16 has two desk navigations. This app ships for both:
   revision (`previous_quotation`, `quotation_revision`, `design_revision` on Quotation); submitting it closes the
   open requests. The project form shows a BOQ x enquiry coverage matrix (green current, amber older design).
 
+## 7g. Multi-currency enquiries and exchange gain / loss
+
+* An enquiry can be in any currency. Until a quotation is submitted it is valued at today's rate (Currency
+  Exchange, else ERPNext's lookup: `utils/currency.get_rate`); the submitted quotation's rate then becomes the
+  **rate at quote** (`conversion_rate`, `quote_rate_date`).
+* Index rates are INR. A foreign-currency quotation gets its exchange rate before pricing
+  (`index_pricing.set_exchange_rate`) and carries material cost per unit at that rate; content, basis and PV stay INR.
+* On sales order submit the enquiry stores `order_value_fc` and `order_exchange_rate`; `set_exchange_values` gives
+  **gain / (loss) quote to order** and, at today's rate, the unrealised gain / (loss) on the open offer or order
+  (daily job `refresh_exchange_rates`).
+* Report **Exchange Gain or Loss**: per foreign-currency enquiry, quote to order, order to invoice (invoice rates vs
+  order rate), realised on payment (`Payment Entry Reference.exchange_gain_loss`), and unrealised as on a date
+  (unbilled order and unpaid foreign-currency receivables re-valued).
+* Reports with **Show Amounts In** (Base Currency (INR) / Quoted Currency): PO Register, Project Enquiry Summary,
+  Enquiry Conversion Summary (one line per currency in quoted mode), Marketing Plan vs Achievement, Lost Order
+  Register, Price Variation Statement. Enquiry Register keeps the F-SALES-01 INR / USD / EUR columns and adds other
+  currency, rate at quote, INR value and exchange gain / loss.
+
 ## 8. Not in this phase (BRD references)
 
 * Sales targets per salesperson / office.

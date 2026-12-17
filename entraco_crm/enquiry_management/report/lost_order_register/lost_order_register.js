@@ -9,5 +9,6 @@ frappe.query_reports["Lost Order Register"] = {
 	{ fieldname: "sales_office", label: __("Sales Office"), fieldtype: "Link", options: "Sales Office" },
 	{ fieldname: "lost_reason", label: __("Reason"), fieldtype: "Link", options: "Opportunity Lost Reason" },
 	{ fieldname: "competitor", label: __("Competitor"), fieldtype: "Link", options: "Competitor" },
+	{ fieldname: "amount_in", label: __("Show Amounts In"), fieldtype: "Select", options: ["Base Currency (INR)", "Quoted Currency"], default: "Base Currency (INR)" },
 	],
 };

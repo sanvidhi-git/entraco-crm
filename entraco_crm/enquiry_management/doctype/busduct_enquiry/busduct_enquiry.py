@@ -115,9 +115,15 @@ class BusductEnquiry(Document):
 				self.next_follow_up_date = last.next_follow_up_date
 
 	def set_offer_values(self):
-		if not self.conversion_rate or self.currency == "INR":
+		from entraco_crm.utils.currency import BASE_CURRENCY, get_rate
+
+		if not self.currency or self.currency == BASE_CURRENCY:
 			self.conversion_rate = 1
+		elif not self.quotation and (not flt(self.conversion_rate) or flt(self.conversion_rate) == 1):
+			# until a quotation fixes it, a foreign-currency enquiry is valued at today's rate
+			self.conversion_rate = get_rate(self.currency) or 1
 		self.offer_value_inr = flt(self.offer_value) * flt(self.conversion_rate)
+		set_exchange_values(self)
 
 	def set_day_counts(self):
 		self.days_for_clearance = (
@@ -290,6 +296,44 @@ class BusductEnquiry(Document):
 				)
 			except Exception:
 				frappe.log_error(title=f"Entraco CRM: could not mark quotation {name} lost")
+
+
+def set_exchange_values(doc, on_date=None):
+	"""Exchange gain / loss of a foreign-currency offer: quote to order (fixed at order) and, at today's rate, on the
+	order (or on the open offer before it is ordered). Base INR offers have none."""
+	from entraco_crm.utils.currency import BASE_CURRENCY, rate_with_date
+
+	fields = ("fx_gain_loss_order", "current_exchange_rate", "value_inr_today", "fx_gain_loss_today")
+	if not doc.currency or doc.currency == BASE_CURRENCY:
+		for f in fields:
+			doc.set(f, 0)
+		doc.current_rate_date = None
+		return
+	quote_rate = flt(doc.conversion_rate) or 1
+	if doc.sales_order and flt(doc.order_exchange_rate):
+		doc.fx_gain_loss_order = flt(doc.order_value_fc) * (flt(doc.order_exchange_rate) - quote_rate)
+	else:
+		doc.fx_gain_loss_order = 0
+	today, rate_date = rate_with_date(doc.currency, on_date)
+	doc.current_exchange_rate, doc.current_rate_date = today, rate_date if today else None
+	if doc.sales_order and flt(doc.order_value_fc):
+		amount, ref_rate = flt(doc.order_value_fc), flt(doc.order_exchange_rate) or quote_rate
+	elif doc.status in CLOSED_STATUSES:
+		amount, ref_rate = 0, quote_rate
+	else:
+		amount, ref_rate = flt(doc.offer_value), quote_rate
+	doc.value_inr_today = amount * today if today else 0
+	doc.fx_gain_loss_today = amount * (today - ref_rate) if today and amount else 0
+
+
+@frappe.whitelist()
+def refresh_exchange_rates():
+	"""Daily: re-value open foreign-currency offers and orders at the latest exchange rate."""
+	for name in frappe.get_all("Busduct Enquiry", filters={"currency": ("not in", ("INR", "")),
+			"status": ("not in", ("Lost", "Cancelled", "Regretted"))}, pluck="name"):
+		doc = frappe.get_doc("Busduct Enquiry", name)
+		set_exchange_values(doc)
+		doc.db_update()
 
 
 def compute_status(doc):

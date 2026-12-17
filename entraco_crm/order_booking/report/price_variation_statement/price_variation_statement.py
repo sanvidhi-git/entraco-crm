@@ -12,6 +12,7 @@ from frappe import _
 from frappe.utils import flt
 
 from entraco_crm.entraco_crm.index_pricing import PV_CLAUSE, compute_pv, order_pv_context
+from entraco_crm.utils.currency import in_quoted, money_options, total_rows
 
 
 def execute(filters=None):
@@ -24,7 +25,8 @@ def execute(filters=None):
 			cond.append(f"{col} = %({key})s")
 			values[key] = f.get(key)
 	rows = frappe.db.sql(f"""select so.name as sales_order, so.customer_name, so.pv_formula, so.pv_method,
-			dn.name as delivery_note, dn.posting_date, dni.item_code, dni.qty, dni.base_net_amount, dni.so_detail
+			dn.name as delivery_note, dn.posting_date, dni.item_code, dni.qty, dni.base_net_amount, dni.net_amount, dni.so_detail, dn.currency,
+			dn.conversion_rate
 		from `tabDelivery Note Item` dni
 		join `tabDelivery Note` dn on dn.name = dni.parent
 		join `tabSales Order Item` soi on soi.name = dni.so_detail
@@ -42,24 +44,25 @@ def execute(filters=None):
 			data.append({
 				"sales_order": r.sales_order, "customer_name": r.customer_name, "pv_formula": r.pv_formula, "method": p.method,
 				"delivery_note": r.delivery_note, "posting_date": r.posting_date, "item_code": r.item_code, "qty": r.qty,
-				"dispatched_value": r.base_net_amount, "index": p.index, "index_qty": p.index_qty or None, "uom": p.get("uom"),
+				"currency": r.currency if in_quoted(f) else "INR",
+				"dispatched_value": r.net_amount if in_quoted(f) else r.base_net_amount, "index": p.index, "index_qty": p.index_qty or None, "uom": p.get("uom"),
 				"weight_pct": p.weight_pct or None, "basis": p.basis, "reference_date": p.reference_date, "current": p.current,
-				"pv_amount": p.pv, "note": p.get("note") or ("" if p.current else _("no index value on reference date")),
+				"pv_amount": p.pv / (flt(r.conversion_rate) or 1) if in_quoted(f) else p.pv, "pv_amount_inr": p.pv, "note": p.get("note") or ("" if p.current else _("no index value on reference date")),
 			})
-	return columns(), data, None, chart(data)
+	return columns(f), data + total_rows(data, ("pv_amount", "pv_amount_inr"), "customer_name", f), None, chart(data)
 
 
 def chart(data):
 	by_index = {}
 	for d in data:
-		by_index[d["index"]] = by_index.get(d["index"], 0) + flt(d["pv_amount"])
+		by_index[d["index"]] = by_index.get(d["index"], 0) + flt(d["pv_amount_inr"])
 	if not by_index:
 		return None
 	return {"data": {"labels": list(by_index), "datasets": [{"name": _("PV Amount"), "values": list(by_index.values())}]},
 		"type": "bar", "fieldtype": "Currency"}
 
 
-def columns():
+def columns(f=None):
 	return [
 		{"label": _("Sales Order"), "fieldname": "sales_order", "fieldtype": "Link", "options": "Sales Order", "width": 140},
 		{"label": _("Customer"), "fieldname": "customer_name", "fieldtype": "Data", "width": 150},
@@ -69,7 +72,8 @@ def columns():
 		{"label": _("Dispatch Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{"label": _("Item"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
 		{"label": _("Qty Dispatched"), "fieldname": "qty", "fieldtype": "Float", "width": 90},
-		{"label": _("Dispatched Value"), "fieldname": "dispatched_value", "fieldtype": "Currency", "options": "INR", "width": 120},
+		{"label": _("Currency"), "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "width": 70},
+		{"label": _("Dispatched Value"), "fieldname": "dispatched_value", "fieldtype": "Currency", "options": money_options(f), "width": 120},
 		{"label": _("Index"), "fieldname": "index", "fieldtype": "Link", "options": "Price Index", "width": 150},
 		{"label": _("Index Qty"), "fieldname": "index_qty", "fieldtype": "Float", "width": 90},
 		{"label": _("UOM"), "fieldname": "uom", "fieldtype": "Data", "width": 60},
@@ -77,6 +81,7 @@ def columns():
 		{"label": _("Basis / Base Value"), "fieldname": "basis", "fieldtype": "Float", "width": 110},
 		{"label": _("Reference Date"), "fieldname": "reference_date", "fieldtype": "Date", "width": 100},
 		{"label": _("Value on Reference Date"), "fieldname": "current", "fieldtype": "Float", "width": 120},
-		{"label": _("PV Amount"), "fieldname": "pv_amount", "fieldtype": "Currency", "options": "INR", "width": 120},
+		{"label": _("PV Amount"), "fieldname": "pv_amount", "fieldtype": "Currency", "options": money_options(f), "width": 120},
+		{"label": _("PV Amount (INR)"), "fieldname": "pv_amount_inr", "fieldtype": "Currency", "options": "INR", "width": 120},
 		{"label": _("Note"), "fieldname": "note", "fieldtype": "Data", "width": 140},
 	]

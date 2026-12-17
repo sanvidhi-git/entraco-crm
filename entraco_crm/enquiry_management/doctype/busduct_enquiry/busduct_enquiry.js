@@ -123,7 +123,18 @@ frappe.ui.form.on("Busduct Enquiry", {
 	},
 
 	currency(frm) {
-		if (frm.doc.currency === "INR") frm.set_value("conversion_rate", 1);
+		if (!frm.doc.currency || frm.doc.currency === "INR") {
+			frm.set_value("conversion_rate", 1);
+			return;
+		}
+		frappe.call({
+			method: "entraco_crm.utils.currency.rate_to_base",
+			args: { currency: frm.doc.currency },
+			callback: (r) => {
+				if (r.message) frm.set_value("conversion_rate", r.message);
+				else frappe.msgprint(__("No exchange rate for {0} to INR. Enter it in Currency Exchange or type the rate here.", [frm.doc.currency]));
+			},
+		});
 	},
 });
 

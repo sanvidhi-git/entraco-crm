@@ -65,11 +65,26 @@ def quotation_before_validate(doc, method=None):
 		doc.metal_rate_date = getdate(doc.transaction_date or nowdate())
 		doc.set("material_basis", [])
 	if has_metal_lines(doc):
+		set_exchange_rate(doc)
 		build_content(doc)
 		build_basis(doc)
 		price_lines(doc)
 	apply_pv_formula(doc)
 	set_metal_totals(doc)
+
+
+def set_exchange_rate(doc):
+	"""Index rates are in INR, so a foreign-currency quotation needs its exchange rate before its lines are priced
+	(ERPNext would otherwise set it later in validate)."""
+	from entraco_crm.utils.currency import get_rate
+
+	company_currency = frappe.get_cached_value("Company", doc.company, "default_currency") if doc.company else "INR"
+	if not doc.currency or doc.currency == company_currency:
+		return
+	if not flt(doc.conversion_rate) or flt(doc.conversion_rate) == 1:
+		rate = get_rate(doc.currency, company_currency, doc.transaction_date)
+		if rate:
+			doc.conversion_rate = rate
 
 
 # ------------------------------------------------------------------ PV formula (IEEMA / straight index)
@@ -211,8 +226,10 @@ def price_lines(doc):
 		c.rate = rate_of.get(c.material, 0)
 		c.cost_per_unit = flt(c.qty_per_unit) * c.rate
 		cost[c.line_key] = cost.get(c.line_key, 0) + c.cost_per_unit
+	# index rates are in the company currency (INR); a foreign-currency quotation carries them at its exchange rate
+	fx = flt(doc.get("conversion_rate")) or 1
 	for row in linked_rows(doc):
-		row.metal_cost_per_unit = cost.get(row.line_key, 0)
+		row.metal_cost_per_unit = flt(cost.get(row.line_key, 0) / fx, row.precision("rate"))
 		row.floor_rate = flt(row.metal_cost_per_unit * (1 + margin / 100), row.precision("rate"))
 		base = flt(row.metal_cost_per_unit + flt(row.conversion_value_per_unit), row.precision("rate"))
 		# the index-derived price is the line's list price; a discount, if any, applies on it

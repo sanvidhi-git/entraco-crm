@@ -9,6 +9,7 @@ frappe.query_reports["Project Enquiry Summary"] = {
 		{ fieldname: "sector", label: __("Sector"), fieldtype: "Link", options: "Market Sector" },
 		{ fieldname: "consultant", label: __("Consultant"), fieldtype: "Link", options: "Consultant" },
 		{ fieldname: "only_multiple", label: __("Only Projects with 2+ Enquirers"), fieldtype: "Check", default: 0 },
+	{ fieldname: "amount_in", label: __("Show Amounts In"), fieldtype: "Select", options: ["Base Currency (INR)", "Quoted Currency"], default: "Base Currency (INR)" },
 	],
 	tree: true,
 	name_field: "name",

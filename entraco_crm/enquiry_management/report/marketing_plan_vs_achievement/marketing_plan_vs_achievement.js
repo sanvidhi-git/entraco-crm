@@ -10,5 +10,6 @@ frappe.query_reports["Marketing Plan vs Achievement"] = {
 	{ fieldname: "date_based_on", label: __("Period Based On"), fieldtype: "Select", options: "Enquiry Date\nExpected Finalisation", default: "Enquiry Date" },
 	{ fieldname: "status", label: __("Status"), fieldtype: "Select", options: "\nOpen\nUnder Technical Clearance\nTechnically Cleared\nQuoted\nPO Received\nOrder Received\nLost\nOn Hold\nRegretted\nCancelled" },
 	{ fieldname: "enquiry_owner", label: __("Marketing Executive"), fieldtype: "Link", options: "User" },
+	{ fieldname: "amount_in", label: __("Show Amounts In"), fieldtype: "Select", options: ["Base Currency (INR)", "Quoted Currency"], default: "Base Currency (INR)" },
 	],
 };

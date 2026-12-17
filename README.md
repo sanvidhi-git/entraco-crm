@@ -13,6 +13,7 @@ The forms follow Entraco's ISO 9001 sales formats (master lists L-Sales-01 and L
 | Format | Name | In the app |
 |--------|------|------------|
 | (project) | Client BOQ and design revisions | **Project BOQ** on the Busduct Project; each enquiry takes all or some BOQ lines; design changes recorded as revisions, and only parties who ask get a revised offer |
+| (all) | Multi-currency | enquiries and offers in any currency; exchange gain / loss from quote to order, invoice and payment (report *Exchange Gain or Loss*); reports in quoted currency or base INR |
 | F-SALES-01 | Enquiry Register | **Busduct Enquiry** (one record per enquiry) and report *Enquiry Register* in the same column layout |
 | F-SALES-02 | Quotation (prices / summary) | standard **Quotation** made from the enquiry, revision number, print format *Busduct Quotation* |
 | F-SALES-03 | Data Sheet | **Busduct Data Sheet** (sections 1–14 of the format), print format *Busduct Data Sheet* |
@@ -107,7 +108,7 @@ raw materials to a *Purchase Price Index* on the Item for the purchase-variance 
 bench --site <test-site> execute entraco_crm.tests.scenario_enquiry_to_order.run
 ```
 
-The scenario (57 checks) registers a client project, enquiries from a contractor and an OEM for it, the
+The scenario (63 checks) registers a client project, enquiries from a contractor and an OEM for it, the
 duplicate check, clearance through design input tasks (inputs from the enquiry's attachments, overdue reminder),
 data sheet, customer creation, index rates, an index-linked quotation on copper, steel,
 epoxy and tin (price, floor block and approval, missing-rate block, per-material stale-rate block and refresh), discount approval limits by role, revision, follow-up reminder, sending the quotation on WhatsApp
