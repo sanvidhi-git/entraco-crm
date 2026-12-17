@@ -102,6 +102,25 @@ warning %, and **WhatsApp sending** (click-to-chat link until the Frappe WhatsAp
 app). Message texts are in **CRM Message Template**. Email needs an outgoing Email Account on the site. Map bought-in
 raw materials to a *Purchase Price Index* on the Item for the purchase-variance report.
 
+## Demo data
+
+```bash
+bench --site <demo-site> execute entraco_crm.demo.loader.load
+# demo users get a password only if you pass one:
+bench --site <demo-site> execute entraco_crm.demo.loader.load --kwargs "{'password': '<password>'}"
+```
+
+Creates Entraco BKS Busduct Pvt Ltd (GSTIN 27AACCE0896P1Z1, MIDC Satpur, Nashik; through the setup wizard on a
+fresh site), four demo users (two sales executives, a sales manager, a design engineer, all `@example.com`),
+four months of index rates (copper, aluminium, tin, CRCA, GI, epoxy, extrusion; IEEMA, WPI, CPI-IW monthly) and
+USD / EUR / AED exchange rates, raw materials with their price index and two standard BOMs, consultants,
+competitors and seven fictional client projects (one with a project BOQ and a design change), then fifteen
+enquiries in every state: open, under clearance with design tasks, cleared with a data sheet, quoted (firm,
+straight-index PV, IEEMA PV, budgetary, EUR), revised after a design change, lost, on hold, PO received with the
+OA in draft or approved, orders with a part dispatch and its PV, a USD order with invoice and part payment, and a
+raw-material PO with index variance. Dates are relative to the day it is run. Safe to run again: it only adds
+what is missing (enquiries are keyed by customer reference DEMO-E01 to DEMO-E15). Use a demo site, not the live one.
+
 ## Test
 
 ```bash
